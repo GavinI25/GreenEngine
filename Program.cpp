@@ -30,7 +30,11 @@ return 0;                               // Exit the program
 // I was here
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 //hello
+=======
+//asfasfasfa
+>>>>>>> Stashed changes
 =======
 //asfasfasfa
 >>>>>>> Stashed changes
