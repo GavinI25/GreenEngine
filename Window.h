@@ -12,11 +12,12 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 class Window {                                      //Declare the Window class
 public:
     Window();                                       //Constructor
-    Window(const Window&) = delete;                 //Delete the copy constructor
-    Window& operator =(const Window&) = delete;     //Delete the copy assignment operator
     ~Window();                                      //Destructor
-
+   
+    void CreateSplashScreen();                      //Create a splash screen
+    void CreateMainScreen();                        //Create the main application window
     bool ProcessMessage();                          //Process messages sent to the window
+    
 private:
     HINSTANCE m_hInstance;                          //Instance handle of the application
     HWND m_hWnd;                                    //Handle to the window
