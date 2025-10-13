@@ -55,7 +55,24 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
             else if (wcscmp(className, L"MainWindowClass") == 0) {
                 // --- Draw Main Window (your existing code) ---
-                TextOutW(hdc, 50, 50, L"Main Menu!", 10);
+                
+                HBRUSH hBrush = CreateSolidBrush(RGB(220, 20, 60)); // Crimson red
+                HPEN hPen = CreatePen(PS_SOLID, 2, RGB(180, 0, 0));
+
+                HBRUSH hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+                HPEN hOldPen = (HPEN)SelectObject(hdc, hPen);
+
+                int x1 = 150, y1 = 120, x2 = 450, y2 = 200;
+                int arcWidth = 60, arcHeight = 60;
+                RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+                TextOutW(hdc, 300, 140, L"Main Menu!", 10);
+                // Restore GDI objects and delete created ones (restore pen first, then brush)
+                SelectObject(hdc, hOldPen);
+                SelectObject(hdc, hOldBrush);
+                DeleteObject(hPen);
+                DeleteObject(hBrush);
+
             }
 
             EndPaint(hWnd, &ps);
@@ -79,6 +96,7 @@ void Window::CreateSplashScreen()   //(Gavin) Used AI to learn how to create a s
 
     WNDCLASSW wndClass = {};
     wndClass.lpszClassName = CLASS_NAME;
+    wndClass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
     wndClass.hInstance = m_hInstance;
     wndClass.lpfnWndProc = WindowProc;
 
@@ -91,7 +109,7 @@ void Window::CreateSplashScreen()   //(Gavin) Used AI to learn how to create a s
     AdjustWindowRect(&rect, style, false);
 
     m_hWnd = CreateWindowExW(
-        0, CLASS_NAME, L"SplashWindowClass", style,
+        0, CLASS_NAME, L"Splash", style,
         rect.left, rect.top,
         rect.right - rect.left,
         rect.bottom - rect.top,
@@ -109,6 +127,7 @@ void Window::CreateMainScreen() //(Gavin) Used AI to learn how to create a main 
 
     WNDCLASSW wndClass = {};
     wndClass.lpszClassName = CLASS_NAME;
+    wndClass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
     wndClass.hInstance = m_hInstance;
     wndClass.lpfnWndProc = WindowProc;
 
@@ -121,7 +140,7 @@ void Window::CreateMainScreen() //(Gavin) Used AI to learn how to create a main 
     AdjustWindowRect(&rect, style, false);
 
     m_hWnd = CreateWindowExW(
-        0, CLASS_NAME, L"MainWindowClass", style,
+        0, CLASS_NAME, L"MainWindow", style,
         rect.left, rect.top,
         rect.right - rect.left,
         rect.bottom - rect.top,
