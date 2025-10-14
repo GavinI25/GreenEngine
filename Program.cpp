@@ -1,28 +1,21 @@
 /*Gavin Izard
 10/1/2025
 Purpose: The purpose is to create a window object to create a window.exe file*/
-#include <iostream>         // For std::cout
-#include "Window.h"         // Include the Window class definition
+#include <iostream>
+#include "Window.h"
 
-int  main(){
-std::cout << "Creating Window\n";       // Indicate that the window is being created
+int main() {
+    std::cout << "Starting Program with Splash Screen...\n";
 
-Window* pWindow = new Window();         // Create a new Window object
+    Window app;
+    app.CreateSplashScreen(); // show splash first
 
-bool running = true;                    // Flag to control the main loop
-while(running)                          // Main application loop
-{
-    if(!pWindow->ProcessMessage())      // Process window messages
-{
-    std::cout << "Closing Window\n";    // Indicate that the window is closing
-    running = false;                    // Exit the loop if the window is closing
-}
-    //Render
+    // Main loop
+    while (app.ProcessMessage()) {
+        Sleep(10);
+    }
 
-    Sleep(10);                          // Sleep to reduce CPU usage 
+    std::cout << "Program exiting...\n";
+    return 0;
 }
 
-delete pWindow;                         // Clean up the Window object
-
-return 0;                               // Exit the program
-};
