@@ -58,22 +58,51 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         }
         else if (wcscmp(className, L"MainWindowClass") == 0)
         {
-            // --- Draw Main Window (your existing code) ---
+            // -- Code for pilled shaped buttons --
             // First pilled shaped button with text
-            HBRUSH hBrush = CreateSolidBrush(RGB(220, 20, 60)); // Crimson red
+            HBRUSH hBrush = CreateSolidBrush(RGB(220, 20, 60)); // Crimson red button 
             HPEN hPen = CreatePen(PS_SOLID, 2, RGB(180, 0, 0));
-
             HBRUSH hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
             HPEN hOldPen = (HPEN)SelectObject(hdc, hPen);
-
-            int x1 = 1750, y1 = 120, x2 = 1950, y2 = 200;
+            int x1 = 800, y1 = 520, x2 = 1050, y2 = 620;
             int arcWidth = 60, arcHeight = 60;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            hBrush = CreateSolidBrush(RGB(78, 75, 71)); // Dark gray button 
+            hPen = CreatePen(PS_SOLID, 2, RGB(78, 75, 71));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 1060, y1 = 520, x2 = 1310, y2 = 620;
+            arcWidth = 60, arcHeight = 60;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            hBrush = CreateSolidBrush(RGB(255, 255, 51)); // Bright yellow button 
+            hPen = CreatePen(PS_SOLID, 2, RGB(255, 255, 51));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 1320, y1 = 520, x2 = 1570, y2 = 620;
+            arcWidth = 60, arcHeight = 60;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            hBrush = CreateSolidBrush(RGB(10, 70, 238)); // Dark blue button 
+            hPen = CreatePen(PS_SOLID, 2, RGB(10, 70, 238));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 1580, y1 = 520, x2 = 1830, y2 = 620;
+            arcWidth = 60, arcHeight = 60;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            hBrush = CreateSolidBrush(RGB(247, 189, 90)); // bright Orange button
+            hPen = CreatePen(PS_SOLID, 2, RGB(247, 189, 90));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 1840, y1 = 520, x2 = 2090, y2 = 620;
+            arcWidth = 60, arcHeight = 60;
             RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
 
             //TextOutW(hdc, 300, 140, L"Main Menu!", 10);
             
-
-
+            // -- Code for the borders of the window --
             // Long Orange rectangle that spans most of the top of the window
             hBrush = CreateSolidBrush(RGB(255, 156, 0)); // Orange
             hPen = CreatePen(PS_SOLID, 2, RGB(255, 156, 0));
@@ -114,7 +143,158 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             arcWidth = 60, arcHeight = 30;
             RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
 
-            //Start new shape code here
+            //-- Code for the colored columns in the left middle of the window --
+            // Vertical columns for Home/back
+            hBrush = CreateSolidBrush(RGB (156, 156, 255)); // Light purple
+            hPen = CreatePen(PS_SOLID, 2, RGB(156, 156, 255));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 120, x2 = 790, y2 = 260;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            //Vertical columns for Systems
+            hBrush = CreateSolidBrush(RGB (102, 120, 255)); // Purple
+            hPen = CreatePen(PS_SOLID, 2, RGB(102, 120, 255));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 270, x2 = 790, y2 = 400;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            hBrush = CreateSolidBrush(RGB (102, 120, 255)); // Purple
+            hPen = CreatePen(PS_SOLID, 2, RGB(102, 120, 255));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 350, x2 = 820, y2 = 420;
+            arcWidth = 30, arcHeight = 20;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Vertical columns red for Power
+            hBrush = CreateSolidBrush(RGB (163, 13, 36)); // Red
+            hPen = CreatePen(PS_SOLID, 2, RGB(163, 13, 36));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 490, x2 = 790, y2 = 620;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            hBrush = CreateSolidBrush(RGB (163, 13, 36)); // Red
+            hPen = CreatePen(PS_SOLID, 2, RGB(163, 13, 36));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 430, x2 = 820, y2 = 500;
+            arcWidth = 30, arcHeight = 20;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Blank red column
+            hBrush = CreateSolidBrush(RGB (163, 13, 36)); // Red
+            hPen = CreatePen(PS_SOLID, 2, RGB(163, 13, 36));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 630, x2 = 790, y2 = 760;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Blank orange column
+            hBrush = CreateSolidBrush(RGB(255, 156, 0)); // Orange
+            hPen = CreatePen(PS_SOLID, 2, RGB(255, 156, 0));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 770, x2 = 790, y2 = 910;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+            
+            // Blank light orange column
+            hBrush = CreateSolidBrush(RGB(255, 156, 99)); // light Orange
+            hPen = CreatePen(PS_SOLID, 2, RGB(255, 156, 99));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 920, x2 = 790, y2 = 1050;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Blank cream color column
+            hBrush = CreateSolidBrush(RGB(255, 255, 204)); // Cream color column
+            hPen = CreatePen(PS_SOLID, 2, RGB(255, 255, 204));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 605, y1 = 1060, x2 = 790, y2 = 1270;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // -- Horizontal columns --
+            //Purple Long rectangle (top)
+            hBrush = CreateSolidBrush(RGB (102, 120, 255)); // Purple
+            hPen = CreatePen(PS_SOLID, 2, RGB(102, 120, 255));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 830, y1 = 350, x2 = 1195, y2 = 420;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Red Long rectangle (bottom)
+            hBrush = CreateSolidBrush(RGB (163, 13, 36)); // Red
+            hPen = CreatePen(PS_SOLID, 2, RGB(163, 13, 36));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 830, y1 = 430, x2 = 1195, y2 = 500;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // short orange pieces (both top and bottom)
+            hBrush = CreateSolidBrush(RGB (255, 156, 0)); // orange
+            hPen = CreatePen(PS_SOLID, 2, RGB(255, 156, 0));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 1205, y1 = 350, x2 = 1295, y2 = 420;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            hBrush = CreateSolidBrush(RGB (255, 156, 0)); // orange
+            hPen = CreatePen(PS_SOLID, 2, RGB(255, 156, 0));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 1205, y1 = 430, x2 = 1295, y2 = 500;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Long purple rectangle (top)
+            hBrush = CreateSolidBrush(RGB (102, 120, 255)); // Purple
+            hPen = CreatePen(PS_SOLID, 2, RGB(102, 120, 255));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 1305, y1 = 350, x2 = 2230, y2 = 420;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Long red rectangle (bottom)
+            hBrush = CreateSolidBrush(RGB (163, 13, 36)); // Red
+            hPen = CreatePen(PS_SOLID, 2, RGB(163, 13, 36));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 1305, y1 = 430, x2 = 2230, y2 = 500;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Light blue rectangles on the right side (top)
+            hBrush = CreateSolidBrush(RGB (51, 153, 255)); // Light blue
+            hPen = CreatePen(PS_SOLID, 2, RGB(51, 153, 255));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 2240, y1 = 350, x2 = 2550, y2 = 420;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
+            // Light blue rectangles on the right side (bottom)
+            hBrush = CreateSolidBrush(RGB (51, 153, 255)); // Light blue
+            hPen = CreatePen(PS_SOLID, 2, RGB(51, 153, 255));
+            hOldBrush = (HBRUSH)SelectObject(hdc, hBrush);
+            hOldPen = (HPEN)SelectObject(hdc, hPen);
+            x1 = 2240, y1 = 430, x2 = 2550, y2 = 500;
+            arcWidth = 0, arcHeight = 0;
+            RoundRect(hdc, x1, y1, x2, y2, arcWidth, arcHeight);
+
 
             // restore/delete objects afterwards
             SelectObject(hdc, hOldPen);
