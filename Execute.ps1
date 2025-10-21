@@ -1,0 +1,1 @@
+g++ Program.cpp Window.cpp -o Program -lgdi32
