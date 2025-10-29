@@ -157,8 +157,62 @@ case WM_LBUTTONUP:
 
         if (wcscmp(className, L"SplashWindowClass") == 0)
         {
-            // --- Draw Splash ---
-            TextOutW(hdc, 50, 50, L"Starting Up!", 12);
+            // Set up text formatting for main title
+            SetBkMode(hdc, TRANSPARENT);
+            SetTextColor(hdc, RGB(0, 255, 0));  // Green text
+            
+            // Create and select a larger font for the title
+            HFONT hFont = CreateFontW(72, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+                DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
+                CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Arial");
+            HFONT hOldFont = (HFONT)SelectObject(hdc, hFont);
+            
+            // Get window dimensions for centering
+            RECT clientRect;
+            GetClientRect(hWnd, &clientRect);
+            
+            // Center the main title
+            const wchar_t* title = L"Green Engine";
+            SIZE textSize;
+            GetTextExtentPoint32W(hdc, title, wcslen(title), &textSize);
+            int titleX = (clientRect.right - textSize.cx) / 2;
+            int titleY = 100;
+            TextOutW(hdc, titleX, titleY, title, wcslen(title));
+            
+            // Switch to smaller font for status text
+            SelectObject(hdc, hOldFont);
+            DeleteObject(hFont);
+            hFont = CreateFontW(24, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+                DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
+                CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Arial");
+            SelectObject(hdc, hFont);
+            
+            // Draw status text
+            const wchar_t* status = L"Initializing Systems...";
+            GetTextExtentPoint32W(hdc, status, wcslen(status), &textSize);
+            int statusX = (clientRect.right - textSize.cx) / 2;
+            TextOutW(hdc, statusX, 250, status, wcslen(status));
+            
+            // Draw loading bar
+            int barWidth = 400;
+            int barHeight = 20;
+            int barX = (clientRect.right - barWidth) / 2;
+            int barY = 300;
+            
+            // Draw border
+            RECT progressRect = {barX, barY, barX + barWidth, barY + barHeight};
+            Rectangle(hdc, progressRect.left, progressRect.top, 
+                     progressRect.right, progressRect.bottom);
+            
+            // Fill loading bar with green
+            HBRUSH hGreenBrush = CreateSolidBrush(RGB(0, 255, 0));
+            RECT fillRect = {barX + 2, barY + 2, barX + barWidth - 2, barY + barHeight - 2};
+            FillRect(hdc, &fillRect, hGreenBrush);
+            DeleteObject(hGreenBrush);
+            
+            // Clean up
+            SelectObject(hdc, hOldFont);
+            DeleteObject(hFont);
         }
         else if (wcscmp(className, L"MainWindowClass") == 0)
         {
@@ -282,8 +336,8 @@ void Window::CreateSplashScreen() //(Gavin) Used AI to learn how to create a spl
 
     RegisterClassW(&wndClass);
 
-    DWORD style = WS_POPUP; // Fixed size window
-    int width = 400, height = 300;
+    DWORD style = WS_POPUP; // Borderless window
+    int width = 800, height = 600;  // Larger splash screen
 
     RECT rect = {1000, 500, 1000 + width, 500 + height};
     AdjustWindowRect(&rect, style, false);
