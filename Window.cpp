@@ -250,6 +250,11 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         g_fonts["Clock_100px"] = (HFONT)CreateFontW(100, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     CLEARTYPE_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
+        
+        g_fonts["TSubmenu_100px"] = (HFONT)CreateFontW(100, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+                                                    DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
+                                                    CLEARTYPE_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
+
 
         // Clear any old buttons (just in case)
         g_buttons.clear();
@@ -271,7 +276,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         Button fileButton;
         fileButton.id = 2;
         fileButton.rect = {800, 520, 1050, 620}; // The old "red button" rect
-        fileButton.text = L"SYSTEMS";
+        fileButton.text = L"FILE FOLDER";
         COLORREF baseRed = RGB(204, 68, 68);
         fileButton.colorNormal = baseRed;
         fileButton.borderColor = AdjustColor(baseRed, -50);
@@ -376,9 +381,16 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         break;
 
                     case 2: // ID 2 was "FILE"
+                    {
                         // TODO: Open the "File folder" submenu
-                        MessageBoxW(hWnd, L"Folder Submenu Clicked!", L"Action", MB_OK);
+                        Window* app = reinterpret_cast<Window*>(GetWindowLongPtr(hWnd, GWLP_USERDATA));
+                        if (app)
+                        {
+                            app->CreateFileExplorerScreen();
+                        }
                         break;
+                    }
+
 
                     case 3: // ID 3 was "NETWORK"
                     {
@@ -509,8 +521,35 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         if(wcscmp(className, L"NetworkWindowClass") == 0)
         {
             // --- Draw Network Screen ---
-            TextOutW(hdc, 50, 50, L"Network Screen", 14);
+            HFONT holdfont = (HFONT)SelectObject(hdc, g_fonts["TSubmenu_100px"]);
+            SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
+            TextOutW(hdc, 1600, 50, L"NETWORK MENU", 12);
+            SelectObject(hdc, holdfont);
 
+            //vertical columns for Network Screen
+            DrawShape(hdc, {250, 50, 450, 200}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);     // Light purple
+            DrawShape(hdc, {250, 210, 450, 300}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);    // Blue
+            DrawShape(hdc, {250, 210, 450, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 200,100);  // Blue   
+            DrawShape(hdc, {250, 460, 450, 570}, RGB(200, 89, 80), RGB(200, 89, 80), 200,150);      // Red  
+            DrawShape(hdc, {250, 510, 450, 580}, RGB(200, 89, 80), RGB(200, 89, 80), 0,0);          // Red
+            DrawShape(hdc, {250, 590, 450, 900}, RGB(200, 89, 80), RGB(200, 89, 80), 0,0);          // Red
+            DrawShape(hdc, {250, 910, 450, 970}, RGB(250, 147, 0), RGB(250, 147, 0), 0,0);          // Orange
+            DrawShape(hdc, {250, 980, 450, 1400}, RGB(250, 149, 89), RGB(250, 149, 89), 0,0);       // light Orange
+            
+            //-- Horizontal columns for Network Screen
+            DrawShape(hdc, {345, 405, 1350, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);   // Blue
+            DrawShape(hdc, {345, 460, 1350, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);       // Red
+            DrawShape(hdc, {1360, 405, 1400, 450}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange  
+            DrawShape(hdc, {1360, 460, 1400, 505}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange
+            DrawShape(hdc, {1410, 405, 1700, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple  
+            DrawShape(hdc, {1410, 460, 1700, 480}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange
+            DrawShape(hdc, {1710, 405, 2500, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple 
+            DrawShape(hdc, {1710, 460, 2500, 505}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple 
+            DrawShape(hdc, {2510, 405, 2550, 450}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+            DrawShape(hdc, {2510, 460, 2550, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+
+
+            // Draw ONLY the EXIT button on the Network Screen
             for(Button &btn : g_buttons)
             {
                 if(btn.id == 1) // Only draw the EXIT button
@@ -518,11 +557,50 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             }
         }
 
+        if(wcscmp(className, L"FileExplorerWindowClass") == 0)
+        {
+            // --- Draw Network Screen ---
+            HFONT holdfont = (HFONT)SelectObject(hdc, g_fonts["TSubmenu_100px"]);
+            SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
+            TextOutW(hdc, 1600, 50, L"FILE EXPLORER", 13);
+            SelectObject(hdc, holdfont);
+
+            //vertical columns for Network Screen
+            DrawShape(hdc, {250, 50, 450, 200}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);     // Light purple
+            DrawShape(hdc, {250, 210, 450, 300}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);    // Blue
+            DrawShape(hdc, {250, 210, 450, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 200,100);  // Blue   
+            DrawShape(hdc, {250, 460, 450, 570}, RGB(200, 89, 80), RGB(200, 89, 80), 200,150);      // Red  
+            DrawShape(hdc, {250, 510, 450, 580}, RGB(200, 89, 80), RGB(200, 89, 80), 0,0);          // Red
+            DrawShape(hdc, {250, 590, 450, 900}, RGB(200, 89, 80), RGB(200, 89, 80), 0,0);          // Red
+            DrawShape(hdc, {250, 910, 450, 970}, RGB(250, 147, 0), RGB(250, 147, 0), 0,0);          // Orange
+            DrawShape(hdc, {250, 980, 450, 1400}, RGB(250, 149, 89), RGB(250, 149, 89), 0,0);       // light Orange
+            
+            //-- Horizontal columns for Network Screen
+            DrawShape(hdc, {345, 405, 1350, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);   // Blue
+            DrawShape(hdc, {345, 460, 1350, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);       // Red
+            DrawShape(hdc, {1360, 405, 1400, 450}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange  
+            DrawShape(hdc, {1360, 460, 1400, 505}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange
+            DrawShape(hdc, {1410, 405, 1700, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple  
+            DrawShape(hdc, {1410, 460, 1700, 480}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange
+            DrawShape(hdc, {1710, 405, 2500, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple 
+            DrawShape(hdc, {1710, 460, 2500, 505}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple 
+            DrawShape(hdc, {2510, 405, 2550, 450}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+            DrawShape(hdc, {2510, 460, 2550, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+
+
+            // Draw ONLY the EXIT button on the Network Screen
+            for(Button &btn : g_buttons)
+            {
+                if(btn.id == 1) // Only draw the EXIT button
+                btn.Draw(hdc);
+            }
+        }
+
+
         EndPaint(hWnd, &ps);
         return 0;
     } // End paintin
 
-        // The whole WM_PAINT case was generated by Copliot
     }
     return DefWindowProc(hWnd, uMsg, wParam, lParam);
 }
@@ -606,13 +684,13 @@ void Window::CreateMainScreen() //(Gavin) Used AI to learn how to create a main 
     ShowWindow(m_hWnd, SW_SHOWMAXIMIZED);
 }
 
-void Window::CreateNetworkScreen() //(Gavin) Used AI to learn how to create a main menu screen.
+void Window::CreateNetworkScreen()  //Creates a submenu from the main menu that deals with network settings
 {
        LPCWSTR CLASS_NAME = L"NetworkWindowClass";
 
     WNDCLASSW wndClass = {};
     wndClass.lpszClassName = CLASS_NAME;
-    wndClass.hbrBackground = (HBRUSH)GetStockObject(DKGRAY_BRUSH);
+    wndClass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
     wndClass.hInstance = m_hInstance;
     wndClass.lpfnWndProc = WindowProc;
 
@@ -625,6 +703,33 @@ void Window::CreateNetworkScreen() //(Gavin) Used AI to learn how to create a ma
 
     HWND hChild = CreateWindowExW(
         0, CLASS_NAME, L"Network Screen", style,
+        rect.left, rect.top,
+        rect.right - rect.left,
+        rect.bottom - rect.top,
+        m_hWnd, (HMENU)101, m_hInstance, this);
+
+    ShowWindow(hChild, SW_SHOWMAXIMIZED);
+}
+
+void Window::CreateFileExplorerScreen() //(Gavin) Creates a submenu from the main menu that deals with file directories
+{
+       LPCWSTR CLASS_NAME = L"FileExplorerWindowClass";
+
+    WNDCLASSW wndClass = {};
+    wndClass.lpszClassName = CLASS_NAME;
+    wndClass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
+    wndClass.hInstance = m_hInstance;
+    wndClass.lpfnWndProc = WindowProc;
+
+    RegisterClassW(&wndClass);
+
+    DWORD style = WS_CHILD | WS_VISIBLE;
+    int width = 800, height = 600;
+
+    RECT rect = {1300, 200, 1300 + width, 200 + height};
+
+    HWND hChild = CreateWindowExW(
+        0, CLASS_NAME, L"File Explorer Screen", style,
         rect.left, rect.top,
         rect.right - rect.left,
         rect.bottom - rect.top,
