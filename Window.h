@@ -16,6 +16,7 @@ public:
    
     void CreateSplashScreen();                      //Create a splash screen
     void CreateMainScreen();                        //Create the main application window
+    void CreateNetworkScreen();                     //Create the network screen
     bool ProcessMessage();                          //Process messages sent to the window
     
 private:

@@ -381,9 +381,15 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         break;
 
                     case 3: // ID 3 was "NETWORK"
+                    {
                         // TODO: Open the "Network" submenu
-                        MessageBoxW(hWnd, L"Network Submenu Clicked!", L"Action", MB_OK);
+                        Window* app = reinterpret_cast<Window*>(GetWindowLongPtr(hWnd, GWLP_USERDATA));
+                        if (app)
+                        {
+                            app->CreateNetworkScreen();
+                        }
                         break;
+                    }
 
                     case 4: // ID 3 was "SYSTEMS"
                         // TODO: Open the "system settings" submenu
@@ -500,6 +506,17 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 SelectObject(hdc, hOldFont);
             }
         }
+        if(wcscmp(className, L"NetworkWindowClass") == 0)
+        {
+            // --- Draw Network Screen ---
+            TextOutW(hdc, 50, 50, L"Network Screen", 14);
+
+            for(Button &btn : g_buttons)
+            {
+                if(btn.id == 1) // Only draw the EXIT button
+                btn.Draw(hdc);
+            }
+        }
 
         EndPaint(hWnd, &ps);
         return 0;
@@ -587,6 +604,33 @@ void Window::CreateMainScreen() //(Gavin) Used AI to learn how to create a main 
         NULL, NULL, m_hInstance, this); // pass "this" pointer
 
     ShowWindow(m_hWnd, SW_SHOWMAXIMIZED);
+}
+
+void Window::CreateNetworkScreen() //(Gavin) Used AI to learn how to create a main menu screen.
+{
+       LPCWSTR CLASS_NAME = L"NetworkWindowClass";
+
+    WNDCLASSW wndClass = {};
+    wndClass.lpszClassName = CLASS_NAME;
+    wndClass.hbrBackground = (HBRUSH)GetStockObject(DKGRAY_BRUSH);
+    wndClass.hInstance = m_hInstance;
+    wndClass.lpfnWndProc = WindowProc;
+
+    RegisterClassW(&wndClass);
+
+    DWORD style = WS_CHILD | WS_VISIBLE;
+    int width = 800, height = 600;
+
+    RECT rect = {1300, 200, 1300 + width, 200 + height};
+
+    HWND hChild = CreateWindowExW(
+        0, CLASS_NAME, L"Network Screen", style,
+        rect.left, rect.top,
+        rect.right - rect.left,
+        rect.bottom - rect.top,
+        m_hWnd, (HMENU)101, m_hInstance, this);
+
+    ShowWindow(hChild, SW_SHOWMAXIMIZED);
 }
 
 /**
