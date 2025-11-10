@@ -520,6 +520,14 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
 
+            g_fonts["SystemButton_80px"] = (HFONT)CreateFontW(static_cast<int>(50 * scale.yScale), static_cast<int>(55 * 0.4 * scale.xScale), 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+                                                    DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
+                                                    ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
+
+            g_fonts["Options_60px"] = (HFONT)CreateFontW(static_cast<int>(60 * scale.yScale), static_cast<int>(55 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
+                                                    DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
+                                                    ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");    // Used for the system menu option labels
+
             g_fonts["Clock_100px"] = (HFONT)CreateFontW(static_cast<int>(100 * scale.yScale), 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
@@ -682,6 +690,42 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             backButton.colorHover = AdjustColor(baseBlue, 30); backButton.colorPressed = AdjustColor(baseBlue, -50);
             backButton.hFont = g_fonts["Button_30px"];
             g_buttons.push_back(backButton);
+
+            Button lockButton;
+            lockButton.id = 9; // ID
+            lockButton.rect = {1960, 570, 2410, 670}; lockButton.text = L"LOCK";
+            baseBlue = RGB(51, 153, 255);
+            lockButton.colorNormal = baseBlue; lockButton.borderColor = AdjustColor(baseBlue, -50);
+            lockButton.colorHover = AdjustColor(baseBlue, 30); lockButton.colorPressed = AdjustColor(baseBlue, -50);
+            lockButton.hFont = g_fonts["SystemButton_80px"];
+            g_buttons.push_back(lockButton);
+
+            Button sleepButton;
+            sleepButton.id = 10; // ID
+            sleepButton.rect = {1960, 690, 2410, 790}; sleepButton.text = L"SLEEP";
+            baseBlue = RGB(51, 153, 255);
+            sleepButton.colorNormal = baseBlue; sleepButton.borderColor = AdjustColor(baseBlue, -50);
+            sleepButton.colorHover = AdjustColor(baseBlue, 30); sleepButton.colorPressed = AdjustColor(baseBlue, -50);
+            sleepButton.hFont = g_fonts["SystemButton_80px"];
+            g_buttons.push_back(sleepButton);
+
+            Button restartButton;
+            restartButton.id = 11; // ID 
+            restartButton.rect = {1960, 810, 2410, 910}; restartButton.text = L"RESTART";
+            baseBlue = RGB(51, 153, 255);
+            restartButton.colorNormal = baseBlue; restartButton.borderColor = AdjustColor(baseBlue, -50);
+            restartButton.colorHover = AdjustColor(baseBlue, 30); restartButton.colorPressed = AdjustColor(baseBlue, -50);
+            restartButton.hFont = g_fonts["SystemButton_80px"];
+            g_buttons.push_back(restartButton);
+
+            Button shutdownButton;
+            shutdownButton.id = 12; // ID 
+            shutdownButton.rect = {1960, 930, 2410, 1030}; shutdownButton.text = L"SHUTDOWN";
+            baseBlue = RGB(51, 153, 255);
+            shutdownButton.colorNormal = baseBlue; shutdownButton.borderColor = AdjustColor(baseBlue, -50);
+            shutdownButton.colorHover = AdjustColor(baseBlue, 30); shutdownButton.colorPressed = AdjustColor(baseBlue, -50);
+            shutdownButton.hFont = g_fonts["SystemButton_80px"];
+            g_buttons.push_back(shutdownButton);
         }
 
         break;
@@ -1124,9 +1168,11 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             HFONT holdfont = (HFONT)SelectObject(hdc, g_fonts["TSubmenu_100px"]);
             SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
             TextOutW(hdc, static_cast<int>(2150*scale.xScale), static_cast<int>(50*scale.yScale), L"SYSTEM", 6);
-            SelectObject(hdc, holdfont);
+           
 
-            //vertical columns for System Screen
+            
+
+            //-- vertical columns for System Screen --
             DrawShape(hdc, {250, 50, 450, 200}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);     // Light purple
             DrawShape(hdc, {250, 210, 450, 300}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);    // Blue
             DrawShape(hdc, {250, 210, 450, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 200,100);  // Blue   
@@ -1149,12 +1195,26 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             DrawShape(hdc, {2510, 460, 2550, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
 
             //-- Boxes for System Screen --
-            DrawShape(hdc, {500, 520, 2500, 900}, RGB(198, 150, 204), RGB(198, 150, 204), 200, 200);    // Light purple
+            DrawShape(hdc, {500, 520, 2500, 910}, RGB(198, 150, 204), RGB(198, 150, 204), 200, 200);    // Light purple
             DrawShape(hdc, {1820, 520, 2500, 1100}, RGB(198, 150, 204), RGB(198, 150, 204), 200, 200);  // Light purple
-            DrawShape(hdc, {500, 895, 1885, 1400}, RGB(0,0,0), RGB(0,0,0), 200, 200);                   // Black
+            DrawShape(hdc, {500, 905, 1885, 1400}, RGB(0,0,0), RGB(0,0,0), 200, 200);                   // Black
+            DrawShape(hdc, {1885, 1061, 2496, 1140}, RGB(198, 150, 204), RGB(198, 150, 204), 150, 100); // Light purple
+            DrawShape(hdc, {2400, 973, 2500, 1140}, RGB(198, 150, 204), RGB(198, 150, 204), 150, 100);  // Light purple
             DrawShape(hdc, {500, 920, 1870, 1400}, RGB(250, 147, 0), RGB(250, 147, 0), 200, 200);       // Orange
-            DrawShape(hdc, {520, 540, 1870, 880}, RGB(0,0,0), RGB(0,0,0), 200, 200);                   // Black
-            DrawShape(hdc, {1900, 540, 2480, 1080}, RGB(0,0,0), RGB(0,0,0), 200, 200);                   // Black
+            DrawShape(hdc, {520, 540, 1870, 880}, RGB(0,0,0), RGB(0,0,0), 200, 200);                    // Black
+            DrawShape(hdc, {1900, 540, 2480, 1080}, RGB(0,0,0), RGB(0,0,0), 200, 200);                  // Black
+            DrawShape(hdc, {520, 940, 1850, 1380}, RGB(0,0,0), RGB(0,0,0), 200, 200);                  // Black
+
+
+            holdfont = (HFONT)SelectObject(hdc, g_fonts["Options_60px"]);
+            SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
+            TextOutW(hdc, static_cast<int>(600*scale.xScale), static_cast<int>(555*scale.yScale), L"SYSTEM INFO", 11);
+            SelectObject(hdc, holdfont);
+
+            holdfont = (HFONT)SelectObject(hdc, g_fonts["Options_60px"]);
+            SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
+            TextOutW(hdc, static_cast<int>(600*scale.xScale), static_cast<int>(955*scale.yScale), L"DISPLAY & SOUND", 15);
+            SelectObject(hdc, holdfont);
 
 
             // Draws ALL buttons for the System screen
