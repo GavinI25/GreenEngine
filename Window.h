@@ -17,11 +17,13 @@ public:
     void CreateSplashScreen();                      //Create a splash screen
     void CreateMainScreen();                        //Create the main application window
     void CreateNetworkScreen();                     //Create the network screen
-    void CreateFileExplorerScreen();                //Create the file explorer screen
+    // Create the file explorer screen. Coordinates are in design-space units
+    // and are scaled to the current desktop resolution. Defaults kept so
+    // existing calls remain valid.
+    void CreateFileSubmenu(int x = 460, int y = 580, int width = 1700, int height = 820);
     bool ProcessMessage();                          //Process messages sent to the window
     
 private:
     HINSTANCE m_hInstance;                          //Instance handle of the application
     HWND m_hWnd;                                    //Handle to the window
 };
-
