@@ -671,6 +671,18 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             backButton.hFont = g_fonts["Button_30px"];
             g_buttons.push_back(backButton);
         }
+        else if (wcscmp(className, L"SysMenuWindowClass") == 0)
+        {
+            // --- System Settings Setup ---
+            Button backButton;
+            backButton.id = 5; // ID 5 = BACK
+            backButton.rect = {2250, 1150, 2500, 1250}; backButton.text = L"BACK";
+            COLORREF baseBlue = RGB(51, 153, 255);
+            backButton.colorNormal = baseBlue; backButton.borderColor = AdjustColor(baseBlue, -50);
+            backButton.colorHover = AdjustColor(baseBlue, 30); backButton.colorPressed = AdjustColor(baseBlue, -50);
+            backButton.hFont = g_fonts["Button_30px"];
+            g_buttons.push_back(backButton);
+        }
 
         break;
     }
@@ -792,8 +804,11 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     case 4: // ID 4 was "SYSTEMS"
                         PlaySoundW(L"beep.wav", NULL, SND_FILENAME | SND_ASYNC);
                         // TODO: Open the "system settings" submenu
-                        MessageBoxW(hWnd, L"Systems Submenu Clicked!", L"Action", MB_OK);
-                        DestroyWindow(hWnd);
+                        if (app)
+                        {
+                            app->CreateSysMenuScreen();
+                            DestroyWindow(hWnd);
+                        }
                         break;
                     case 5: // ID 5 was "BACK"
                     {
@@ -1066,6 +1081,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         if(wcscmp(className, L"FileExplorerWindowClass") == 0)
         {
             // --- Draw Network Screen ---
+            SetBkMode(hdc, TRANSPARENT);
             HFONT holdfont = (HFONT)SelectObject(hdc, g_fonts["TSubmenu_100px"]);
             SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
             TextOutW(hdc, static_cast<int>(1600*scale.xScale), static_cast<int>(50*scale.yScale), L"FILE EXPLORER", 13);
@@ -1095,6 +1111,53 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 
             // Draws ALL buttons for the File Explorer screen
+            for(Button &btn : g_buttons)
+            {
+                btn.Draw(hdc);
+            }
+        }
+
+        if(wcscmp(className, L"SysMenuWindowClass") == 0)       // New System Menu Screen (Gavin)
+        {
+            // --- Draw System Screen ---
+            SetBkMode(hdc, TRANSPARENT);
+            HFONT holdfont = (HFONT)SelectObject(hdc, g_fonts["TSubmenu_100px"]);
+            SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
+            TextOutW(hdc, static_cast<int>(2150*scale.xScale), static_cast<int>(50*scale.yScale), L"SYSTEM", 6);
+            SelectObject(hdc, holdfont);
+
+            //vertical columns for System Screen
+            DrawShape(hdc, {250, 50, 450, 200}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);     // Light purple
+            DrawShape(hdc, {250, 210, 450, 300}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);    // Blue
+            DrawShape(hdc, {250, 210, 450, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 200,100);  // Blue   
+            DrawShape(hdc, {250, 460, 450, 570}, RGB(200, 89, 80), RGB(200, 89, 80), 200,150);      // Red  
+            DrawShape(hdc, {250, 510, 450, 580}, RGB(200, 89, 80), RGB(200, 89, 80), 0,0);          // Red
+            DrawShape(hdc, {250, 590, 450, 900}, RGB(200, 89, 80), RGB(200, 89, 80), 0,0);          // Red
+            DrawShape(hdc, {250, 910, 450, 970}, RGB(250, 147, 0), RGB(250, 147, 0), 0,0);          // Orange
+            DrawShape(hdc, {250, 980, 450, 1400}, RGB(250, 149, 89), RGB(250, 149, 89), 0,0);       // light Orange
+            
+            //-- Horizontal columns for System Screen --
+            DrawShape(hdc, {345, 405, 1350, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);   // Blue
+            DrawShape(hdc, {345, 460, 1350, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);       // Red
+            DrawShape(hdc, {1360, 405, 1400, 450}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange  
+            DrawShape(hdc, {1360, 460, 1400, 505}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange
+            DrawShape(hdc, {1410, 405, 1700, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple  
+            DrawShape(hdc, {1410, 460, 1700, 480}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange
+            DrawShape(hdc, {1710, 405, 2500, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple 
+            DrawShape(hdc, {1710, 460, 2500, 505}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple 
+            DrawShape(hdc, {2510, 405, 2550, 450}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+            DrawShape(hdc, {2510, 460, 2550, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+
+            //-- Boxes for System Screen --
+            DrawShape(hdc, {500, 520, 2500, 900}, RGB(198, 150, 204), RGB(198, 150, 204), 200, 200);    // Light purple
+            DrawShape(hdc, {1820, 520, 2500, 1100}, RGB(198, 150, 204), RGB(198, 150, 204), 200, 200);  // Light purple
+            DrawShape(hdc, {500, 895, 1885, 1400}, RGB(0,0,0), RGB(0,0,0), 200, 200);                   // Black
+            DrawShape(hdc, {500, 920, 1870, 1400}, RGB(250, 147, 0), RGB(250, 147, 0), 200, 200);       // Orange
+            DrawShape(hdc, {520, 540, 1870, 880}, RGB(0,0,0), RGB(0,0,0), 200, 200);                   // Black
+            DrawShape(hdc, {1900, 540, 2480, 1080}, RGB(0,0,0), RGB(0,0,0), 200, 200);                   // Black
+
+
+            // Draws ALL buttons for the System screen
             for(Button &btn : g_buttons)
             {
                 btn.Draw(hdc);
@@ -1249,6 +1312,33 @@ void Window::CreateFileExplorerScreen() //(Gavin) Creates a submenu from the mai
     ShowWindow(hWndNew, SW_SHOWMAXIMIZED);
 }
 
+void Window::CreateSysMenuScreen() //(Gavin) Creates a submenu from the main menu that deals with system settings
+{
+       LPCWSTR CLASS_NAME = L"SysMenuWindowClass";
+
+    WNDCLASSW wndClass = {};
+    wndClass.lpszClassName = CLASS_NAME;
+    wndClass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
+    wndClass.hInstance = m_hInstance;
+    wndClass.lpfnWndProc = WindowProc;
+    wndClass.hCursor = LoadCursor(NULL, IDC_ARROW);
+
+    RegisterClassW(&wndClass);
+
+    DWORD style = WS_POPUP;
+    int width = 1920, height = 1080;
+    RECT rect = {0, 0, width, height};
+    AdjustWindowRect(&rect, style, false);
+
+    HWND hWndNew = CreateWindowExW(
+        0, CLASS_NAME, L"System Menu Screen", style, 
+        rect.left, rect.top,
+        rect.right - rect.left,
+        rect.bottom - rect.top,
+        NULL, NULL, m_hInstance, this);
+
+    ShowWindow(hWndNew, SW_SHOWMAXIMIZED);
+}
 /**
  * @brief Processes messages from teh window's message queue.
  * @return True if the app should keep running, or false if it's time to quit.
