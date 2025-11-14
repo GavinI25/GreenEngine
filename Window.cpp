@@ -235,26 +235,39 @@ std::vector<Button> g_buttons;
 // A global map to hold all our fonts, so we only create them once
 std::map<std::string, HFONT> g_fonts;
 
-// --- File Explorer state ---
+/**
+ * @brief File Explorer state structure
+ * 
+ * Manages the state and display of a file/directory browser with LCARS-style UI.
+ * Supports:
+ * - Navigation through directories
+ * - Display of all logical drives via "This PC" view
+ * - Scrollable file/folder listing
+ * - Opening files with default associated programs
+ * 
+ * Design coordinates are scaled to match the current screen resolution.
+ * @note Was assisted by Claude AI for initial structure.
+ */
 struct FileExplorer
 {
-    RECT rect = {100, 120, 1260, 860}; // design-space rect
-    std::wstring currentPath;
-    std::vector<std::wstring> entries;
-    int scrollX = 0;
-    int scrollY = 0;
-    int itemHeight = 36; // design-space item height
-    int itemWidth = 400; // width for item columns
-    HFONT hFont = NULL;
-    bool initialized = false;
+    RECT rect = {100, 120, 1260, 860};  ///< Design-space rectangle defining the explorer area
+    std::wstring currentPath;            ///< Current directory path or "This PC" for drive list
+    std::vector<std::wstring> entries;   ///< Full paths of files/folders in current directory
+    int scrollX = 0;                     ///< Horizontal scroll offset (pixels, not currently used)
+    int scrollY = 0;                     ///< Vertical scroll offset (pixels)
+    int itemHeight = 36;                 ///< Design-space height of each item bar
+    int itemWidth = 400;                 ///< Design-space width for item columns (not currently used)
+    HFONT hFont = NULL;                  ///< Font used for file/folder names
+    bool initialized = false;            ///< Whether the explorer has been set up
 };
 
+/// Global file explorer instance
 FileExplorer g_fileExplorer;
 
-// Buttons specific to the file submenu (back, refresh, etc.)
+/// Buttons specific to the file submenu (Back button ID=201, Refresh button ID=202)
 std::vector<Button> g_fileUIButtons;
 
-// Forward declarations for helper functions
+// Forward declarations for file explorer helper functions
 void RefreshFileExplorer();
 void DrawFileExplorer(HDC hdc, RECT clientRect);
 
@@ -623,6 +636,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         {
             bool buttonWasClicked = false; // Track if a button was clicked
             
+            // Check BACK and REFRESH button clicks first (priority over file list)
             for (Button &btn : g_fileUIButtons)
             {
                 RECT scaledRect = {
@@ -638,7 +652,14 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         yPos >= scaledRect.top && yPos <= scaledRect.bottom)
                     {
                         buttonWasClicked = true;
-                        // Trigger action
+                        
+                        /**
+                         * BACK button (ID 201):
+                         * - If at "This PC" view: do nothing (already at top level)
+                         * - If at drive root (e.g. "C:\"): return to "This PC"
+                         * - Otherwise: navigate to parent directory using parent_path()
+                         * Resets vertical scroll position after navigation.
+                         */
                         if (btn.id == 201) // BACK
                         {
                             if (g_fileExplorer.currentPath == L"This PC")
@@ -665,6 +686,11 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                                 } catch (...) {}
                             }
                         }
+                        /**
+                         * REFRESH button (ID 202):
+                         * Reloads current directory listing by calling RefreshFileExplorer().
+                         * Keeps scroll position intact.
+                         */
                         else if (btn.id == 202) // REFRESH
                         {
                             RefreshFileExplorer();
@@ -678,7 +704,22 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 }
             }
             
-            // Only handle file list clicks if no button was clicked
+            /**
+             * File/folder list click handling:
+             * Only processes clicks if no button was clicked (prevents accidental double-actions).
+             * 
+             * Hit-testing logic:
+             * - Uses same layout math as DrawFileExplorer for pixel-perfect accuracy
+             * - Layout: startY+20px offset, itemHeight per entry, +8px spacing between items, ±2px vertical padding
+             * - Iterates through all entries to find which item (if any) was clicked
+             * 
+             * Actions:
+             * - Directory: Navigate into it, reset scroll to top
+             * - Regular file: Open with default program via ShellExecuteW("open", ...)
+             * 
+             * Note: This was moved from WM_LBUTTONDOWN to WM_LBUTTONUP to prevent
+             * simultaneous button+file clicks when clicking BACK button quickly.
+             */
             if (!buttonWasClicked)
             {
                 RECT scaledExplorer = {
@@ -744,6 +785,25 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         break;
     }
 
+    /**
+     * @brief Handles mouse wheel scrolling in file explorer
+     * 
+     * Scrolling behavior:
+     * - Default (no modifier): Vertical scroll by one item + spacing (itemHeight + 8px)
+     * - SHIFT held: Horizontal scroll (coarse, 50 pixels per wheel notch)
+     * 
+     * Scroll bounds:
+     * - Vertical: Capped at 0 minimum, contentHeight - visibleHeight maximum
+     * - Horizontal: Capped at 0 minimum, no upper bound currently
+     * 
+     * Layout constants:
+     * - Each item is itemHeight (scaled) + 8px spacing
+     * - Content height = (num entries * itemHeight) + ((num-1) * 8px spacing) + 20px top offset
+     * 
+     * @note Uses GetClassNameW to verify this is FileSubmenuWindowClass before processing
+     * @note Scroll position stored in g_fileExplorer.scrollX/scrollY (screen pixels)
+     * @note was generated by Claude AI
+     */
     case WM_MOUSEWHEEL:
     {
         // Allow vertical scroll with wheel; hold SHIFT for horizontal scroll
@@ -789,6 +849,19 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         break;
     }
 
+    /**
+     * @brief Prevents background erasing for file explorer to eliminate flicker
+     * 
+     * For FileSubmenuWindowClass windows:
+     * - Returns 1 immediately, telling Windows we've handled background erasing
+     * - This prevents default erase behavior which causes flicker
+     * - Works in conjunction with double buffering in DrawFileExplorer for smooth rendering
+     * 
+     * For other window classes:
+     * - Falls through to DefWindowProc for default behavior
+     * 
+     * @note This is critical for smooth scrolling and directory navigation without visual artifacts
+     */
     case WM_ERASEBKGND:
     {
         // Prevent background erasing to reduce flicker
@@ -1008,7 +1081,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             HFONT holdfont = (HFONT)SelectObject(memDC, g_fonts["TSubmenu_100px"]);
             SetBkMode(memDC, TRANSPARENT);
             SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
-            TextOutW(memDC, static_cast<int>(1600*scale.xScale), static_cast<int>(50*scale.yScale), L"FILE SUBMENU", 13);
+            TextOutW(memDC, static_cast<int>(1600*scale.xScale), static_cast<int>(50*scale.yScale), L"FILE EXPLORER", 13);
             SelectObject(memDC, holdfont);
 
             //vertical columns for File Submenu
@@ -1176,7 +1249,20 @@ void Window::CreateNetworkScreen()  //Creates a submenu from the main menu that 
     ShowWindow(hChild, SW_SHOWMAXIMIZED);
 }
 
-// Refresh the contents of the file explorer using std::filesystem
+/**
+ * @brief Refreshes the file explorer's entry list based on the current path
+ * 
+ * This function populates g_fileExplorer.entries with:
+ * - All available logical drives (A:\, C:\, D:\, etc.) if currentPath is "This PC"
+ * - Directories and files in the current directory (directories listed first)
+ * 
+ * The entries vector stores full paths (e.g., "C:\Users\...\file.txt") which are
+ * used for navigation and file operations. Display names are extracted in DrawFileExplorer.
+ * 
+ * @note Sorts directories alphabetically, then files alphabetically
+ * @note Skips entries that throw exceptions (e.g., permission denied)
+ * @note Was assisted by Claude AI.
+ */
 void RefreshFileExplorer()
 {
     namespace fs = std::filesystem;
@@ -1186,7 +1272,7 @@ void RefreshFileExplorer()
     // Special case: "This PC" shows all available drives
     if (g_fileExplorer.currentPath == L"This PC")
     {
-        // Get all available drive letters
+        // Get all available drive letters using Windows API
         DWORD drives = GetLogicalDrives();
         for (int i = 0; i < 26; i++)
         {
@@ -1231,7 +1317,31 @@ void RefreshFileExplorer()
     catch (...) { /* Could not read dir */ }
 }
 
-// Draw the file explorer contents inside the file submenu
+/**
+ * @brief Draws the file explorer UI with LCARS styling
+ * 
+ * Renders a scrollable list of files/folders with Star Trek LCARS aesthetic:
+ * - Black background with orange rounded border
+ * - Each item displayed as a colored rounded bar:
+ *   - Directories: Alternating blue/purple (153,153,255 / 204,153,255)
+ *   - Files: Alternating orange/peach (255,153,102 / 255,204,153)
+ * - Black text on colored backgrounds for high contrast
+ * - Vertical scrolling support via g_fileExplorer.scrollY
+ * 
+ * Layout constants (all scaled to screen resolution):
+ * - startY: top + 20px (vertical padding)
+ * - itemHeight: 36px scaled (from g_fileExplorer.itemHeight)
+ * - spacing: 8px between items
+ * - itemRect padding: ±2px vertical expansion for rounded bar
+ * 
+ * @param hdc Device context for drawing (can be memory DC for double buffering)
+ * @param clientRect Client rect of the window (not currently used, kept for compatibility)
+ * 
+ * @note This function is called from the double-buffered WM_PAINT handler for FileSubmenuWindowClass
+ * @note Clipping region prevents drawing outside explorer bounds
+ * @note Drive letters (e.g., "C:\") are displayed as-is; other paths show only the filename
+ * @note Was assisted by Claude AI.
+ */
 void DrawFileExplorer(HDC hdc, RECT clientRect)
 {
     ScaleFactors scale = GetScaleFactors();
@@ -1363,7 +1473,26 @@ void DrawFileExplorer(HDC hdc, RECT clientRect)
 }
 
 
-// Create a file submenu child window at the provided design-space rectangle
+/**
+ * @brief Creates the file explorer submenu window
+ * 
+ * Initializes a child window containing:
+ * - File/folder listing area with LCARS styling (from DrawFileExplorer)
+ * - BACK button (ID 201): Navigate to parent directory or "This PC"
+ * - REFRESH button (ID 202): Reload current directory listing
+ * 
+ * The explorer starts at "This PC" view showing all available drives.
+ * Users can click drives to browse them, navigate into folders, and open files.
+ *
+ * @param x Design-space X coordinate (default 460)
+ * @param y Design-space Y coordinate (default 520)
+ * @param width Design-space width (default 1700)
+ * @param height Design-space height (default 880)
+ * 
+ * @note Coordinates are in design space (2560x1440) and scaled to actual screen resolution
+ * @note The window is registered with class name "FileSubmenuWindowClass"
+ * @note Uses WS_CHILD | WS_VISIBLE style, shown maximized within parent window
+ */
 void Window::CreateFileSubmenu(int x, int y, int width, int height) //(Gavin) Creates a submenu from the main menu that deals with file directories
 {
     LPCWSTR CLASS_NAME = L"FileSubmenuWindowClass";
@@ -1405,7 +1534,7 @@ void Window::CreateFileSubmenu(int x, int y, int width, int height) //(Gavin) Cr
     g_fileUIButtons.clear();
     Button backBtn;
     backBtn.id = 201;
-    backBtn.rect = {x + 120, y - 65, x + 220, y - 10}; // design coords
+    backBtn.rect = {x + 150, y - 65, x + 250, y - 10}; // design coords
     backBtn.text = L"BACK";
     backBtn.colorNormal = RGB(153, 153, 255); // LCARS blue/purple
     backBtn.colorHover = RGB(204, 153, 255); // Lighter purple
@@ -1416,7 +1545,7 @@ void Window::CreateFileSubmenu(int x, int y, int width, int height) //(Gavin) Cr
 
     Button refreshBtn;
     refreshBtn.id = 202;
-    refreshBtn.rect = {x + 10, y - 65, x + 110, y - 10};
+    refreshBtn.rect = {x + 10, y - 65, x + 140, y - 10};
     refreshBtn.text = L"REFRESH";
     refreshBtn.colorNormal = RGB(255, 153, 102); // LCARS orange
     refreshBtn.colorHover = RGB(255, 204, 153); // Lighter orange
