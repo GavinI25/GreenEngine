@@ -1263,25 +1263,10 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         // Create fonts and store them in our global map
         if (g_fonts.empty())
         {
-            g_fonts["Hostname"] = (HFONT)CreateFontW(static_cast<int>(35 * scale.yScale), 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
-                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
-                                                     CLEARTYPE_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
-
-            g_fonts["Button_30px"] = (HFONT)CreateFontW(static_cast<int>(30 * scale.yScale), 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
-                                                        DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
-                                                        CLEARTYPE_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
-
-            g_fonts["Clock_100px"] = (HFONT)CreateFontW(static_cast<int>(100 * scale.yScale), 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
-                                                        DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
-                                                        CLEARTYPE_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
-
-            g_fonts["TSubmenu_100px"] = (HFONT)CreateFontW(static_cast<int>(100 * scale.yScale), 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
-                                                           DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
-                                                           CLEARTYPE_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
             g_fonts["Info_24px"] = (HFONT)CreateFontW(static_cast<int>(24 * scale.yScale), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
                                                         DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                         CLEARTYPE_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
-                                                        
+
             g_fonts["Hostname"] = (HFONT)CreateFontW(static_cast<int>(35 * scale.yScale), static_cast<int>(35 * 0.4 * scale.xScale), 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
