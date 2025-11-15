@@ -1506,7 +1506,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             g_buttons.push_back(backButton);
 
             Button lockButton;
-            lockButton.id = 9; // ID
+            lockButton.id = 10; // ID
             lockButton.rect = {1960, 570, 2410, 670}; lockButton.text = L"LOCK";
             baseBlue = RGB(51, 153, 255);
             lockButton.colorNormal = baseBlue; lockButton.borderColor = AdjustColor(baseBlue, -50);
@@ -1515,7 +1515,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             g_buttons.push_back(lockButton);
 
             Button sleepButton;
-            sleepButton.id = 10; // ID
+            sleepButton.id = 11; // ID
             sleepButton.rect = {1960, 690, 2410, 790}; sleepButton.text = L"SLEEP";
             baseBlue = RGB(51, 153, 255);
             sleepButton.colorNormal = baseBlue; sleepButton.borderColor = AdjustColor(baseBlue, -50);
@@ -1524,7 +1524,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             g_buttons.push_back(sleepButton);
 
             Button restartButton;
-            restartButton.id = 11; // ID 
+            restartButton.id = 12; // ID 
             restartButton.rect = {1960, 810, 2410, 910}; restartButton.text = L"RESTART";
             baseBlue = RGB(51, 153, 255);
             restartButton.colorNormal = baseBlue; restartButton.borderColor = AdjustColor(baseBlue, -50);
@@ -1533,7 +1533,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             g_buttons.push_back(restartButton);
 
             Button shutdownButton;
-            shutdownButton.id = 12; // ID 
+            shutdownButton.id = 13; // ID 
             shutdownButton.rect = {1960, 930, 2410, 1030}; shutdownButton.text = L"SHUTDOWN";
             baseBlue = RGB(51, 153, 255);
             shutdownButton.colorNormal = baseBlue; shutdownButton.borderColor = AdjustColor(baseBlue, -50);
