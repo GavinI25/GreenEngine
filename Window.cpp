@@ -39,6 +39,8 @@ bool g_isNetworkConnected = true;
 bool g_alertState = false;
 bool g_isAlertSoundPlayed = false;
 std::wstring g_networkInfo = L"";
+std::string g_wifiInterfaceName = "";
+bool g_isWifiEnabled = false;
 
 /**
  * @brief Updates the global time string (g_timeStr) with the current system time.
@@ -288,7 +290,6 @@ void GetNetworkInfo()
             while (std::getline(ss, line))
             {
                 // --- FIX: Change logic to find "SSID" but not "BSSID" ---
-                
                 // 1. Clean up leading whitespace first
                 std::string trimmedLine = line;
                 trimmedLine.erase(0, trimmedLine.find_first_not_of(" \t\n\r"));
@@ -422,6 +423,124 @@ void GetNetworkInfo()
        << bluetoothDevicesStr;
 
     g_networkInfo = ss.str(); // Set the global string
+}
+
+/**
+ * @brief Helper function to trim whitespace from a string.
+ */
+std::string TrimWhitespace(std::string s)
+{
+    s.erase(0, s.find_first_not_of(" \t\n\r"));
+    s.erase(s.find_last_not_of(" \t\n\r") + 1);
+    return s;
+}
+
+/**
+ * @brief Gets the Wi-Fi adapter's name and state (Connected/ Disconnected).
+ * This function will update the global variables of wifiInterfaceName and isWifiEnabled.
+ */
+void UpdateWifiAdapterState()
+{
+   std::string output = RunCommand("netsh wlan show interfaces");
+    std::stringstream ss(output);
+    std::string line;
+
+    std::string currentName = "";
+    std::string foundConnectedName = "";
+    bool foundConnectedState = false;
+
+    // --- Pass 1: Prioritize finding a "connected" adapter ---
+    // This handles the case with multiple adapters (e.g., virtual adapters)
+    while (std::getline(ss, line))
+    {
+        // Find the adapter name
+        if (line.find("    Name") != std::string::npos)
+        {
+            size_t colonPos = line.find(":");
+            if (colonPos != std::string::npos)
+            {
+                currentName = TrimWhitespace(line.substr(colonPos + 1));
+            }
+        }
+
+        // Find the adapter state
+        if (line.find("    State") != std::string::npos)
+        {
+            if (line.find("connected") != std::string::npos)
+            {
+                // Found a connected adapter! This is our primary target.
+                foundConnectedName = currentName;
+                foundConnectedState = true;
+                break; // Stop parsing, we found what we need.
+            }
+        }
+    }
+
+    if (foundConnectedState)
+    {
+        // We found an active, connected adapter. Set the globals.
+        g_wifiInterfaceName = foundConnectedName;
+        g_isWifiEnabled = true;
+        return;
+    }
+
+    // --- Pass 2: No connected adapter found ---
+    // This means we are likely disconnected.
+    // We will now look for our *previously known* adapter name
+    // (g_wifiInterfaceName) and check its state.
+    
+    // Reset stringstream to read from the beginning
+    ss.clear();
+    ss.seekg(0, std::ios::beg);
+    currentName = ""; // Reset for second pass
+    
+    bool foundOurAdapter = false;
+    
+    while (std::getline(ss, line))
+    {
+        // Find the adapter name
+        if (line.find("    Name") != std::string::npos)
+        {
+            size_t colonPos = line.find(":");
+            if (colonPos != std::string::npos)
+            {
+                currentName = TrimWhitespace(line.substr(colonPos + 1));
+            }
+        }
+
+        // Find the adapter state
+        if (line.find("    State") != std::string::npos)
+        {
+            // We only care about this state if the name matches
+            if (!g_wifiInterfaceName.empty() && currentName == g_wifiInterfaceName)
+            {
+                foundOurAdapter = true;
+                if (line.find("disconnected") != std::string::npos)
+                {
+                    g_isWifiEnabled = false;
+                }
+                // (It might also say "disabled", etc. - anything not "connected")
+                break; // Found our adapter, we're done.
+            }
+        }
+    }
+
+    if (!foundOurAdapter)
+    {
+        // We didn't find a connected adapter, and we couldn't find our
+        // previously-known adapter. This can happen on first run when
+        // starting in a disconnected state.
+        // We'll just set the state to OFF and *hope* the name we found
+        // in Pass 1 (even if disconnected) is the right one.
+        g_isWifiEnabled = false;
+        
+        // If g_wifiInterfaceName is still empty, try to set it from Pass 1's "currentName"
+        // This is a fallback for the very first run.
+        if (g_wifiInterfaceName.empty() && !currentName.empty())
+        {
+             g_wifiInterfaceName = currentName;
+        }
+    }
 }
 
 /**
@@ -593,6 +712,42 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
             }
         }
+        if (wParam == 4) // Timer for Wi-Fi toggle
+        {
+            KillTimer(hWnd, 4); // One-time timer
+
+            // 1. Re-check the adapter state
+            UpdateWifiAdapterState();
+
+            // 2. Find the button in our global list and update it
+            for (Button &btn : g_buttons)
+            {
+                if (btn.id == 7) // ID 7 is the WI-FI button
+                {
+                    if (g_isWifiEnabled)
+                    {
+                        btn.text = L"WI-FI: ON";
+                        COLORREF baseGreen = RGB(0, 153, 0);
+                        btn.colorNormal = baseGreen;
+                        btn.borderColor = AdjustColor(baseGreen, -50);
+                        btn.colorHover = AdjustColor(baseGreen, 30);
+                        btn.colorPressed = AdjustColor(baseGreen, -50);
+                    }
+                    else
+                    {
+                        btn.text = L"WI-FI: OFF";
+                        COLORREF baseRed = RGB(245, 23, 60);
+                        btn.colorNormal = baseRed;
+                        btn.borderColor = AdjustColor(baseRed, -50);
+                        btn.colorHover = AdjustColor(baseRed, 30);
+                        btn.colorPressed = AdjustColor(baseRed, -50);
+                    }
+                    break; // Found the button, no need to keep looping
+                }
+            }
+            // 3. Force a redraw of the window
+            InvalidateRect(hWnd, NULL, FALSE);
+        }
         return 0;
     case WM_CREATE:
     {
@@ -737,6 +892,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             SetTimer(hWnd, 3, 1000, NULL);
             g_networkInfo = L"Click 'Network Information' to scan.";
             g_isNetworkConnected = IsInternetConnected();
+            UpdateWifiAdapterState();
 
             Button backButton;
             backButton.id = 5;
@@ -764,14 +920,27 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
             Button wifiButton;
             wifiButton.id = 7;
-            wifiButton.rect = {2000, 170, 2350, 270}; // Placed next to info button
-            wifiButton.text = L"WI-FI SETTINGS";
-            COLORREF basewifi = RGB(10, 70, 238);
-            wifiButton.colorNormal = basewifi;
-            wifiButton.borderColor = AdjustColor(basewifi, -50);
-            wifiButton.colorHover = AdjustColor(basewifi, 30);
-            wifiButton.colorPressed = AdjustColor(basewifi, -50);
+            wifiButton.rect = {2000, 170, 2350, 270};
             wifiButton.hFont = g_fonts["Button_30px"];
+
+            if (g_isWifiEnabled)
+            {
+                wifiButton.text = L"WI-FI: ON";
+                COLORREF baseGreen = RGB(0, 153, 0); // Green
+                wifiButton.colorNormal = baseGreen;
+                wifiButton.borderColor = AdjustColor(baseGreen, -50);
+                wifiButton.colorHover = AdjustColor(baseGreen, 30);
+                wifiButton.colorPressed = AdjustColor(baseGreen, -50);
+            }
+            else
+            {
+                wifiButton.text = L"WI-FI: OFF";
+                COLORREF baseRed = RGB(245, 23, 60); // Red
+                wifiButton.colorNormal = baseRed;
+                wifiButton.borderColor = AdjustColor(baseRed, -50);
+                wifiButton.colorHover = AdjustColor(baseRed, 30);
+                wifiButton.colorPressed = AdjustColor(baseRed, -50);
+            }
             g_buttons.push_back(wifiButton);
         }
         else if (wcscmp(className, L"FileExplorerWindowClass") == 0)
@@ -931,7 +1100,31 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     case 7: // ID 7 is "WI-FI SETTINGS"
                     {
                         PlaySoundW(L"beep.wav", NULL, SND_FILENAME | SND_ASYNC);
-                        ShellExecuteW(hWnd, L"open", L"ms-settings:network-wifi", NULL, NULL, SW_SHOWNORMAL);
+                        
+                        if (!g_wifiInterfaceName.empty())
+                        {
+                            // 1. Build the command
+                            std::string command = "netsh interface set interface \"" + g_wifiInterfaceName + "\" ";
+                            command += g_isWifiEnabled ? "admin=disable" : "admin=enable";
+
+                            // 2. Run the command
+                            RunCommand(command.c_str());
+
+                            // 3. Update button text to "Changing..."
+                            btn.text = L"CHANGING...";
+                            btn.colorNormal = RGB(128, 128, 128); // Gray
+                            btn.colorHover = RGB(140, 140, 140);
+                            btn.colorPressed = RGB(100, 100, 100);
+                            btn.borderColor = RGB(80, 80, 80);
+
+                            // 4. Set a timer to re-check the state
+                            SetTimer(hWnd, 4, 3000, NULL); // Timer ID 4, 3 seconds
+                        }
+                        else
+                        {
+                            MessageBoxW(hWnd, L"Could not find Wi-Fi adapter name.", L"Error", MB_OK);
+                        }
+
                         break;
                     }
                     case 8: // ID 8 is "BEEP"
