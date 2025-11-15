@@ -18,6 +18,7 @@ public:
     void CreateMainScreen();                        //Create the main application window
     void CreateNetworkScreen();                     //Create the network screen
     void CreateFileExplorerScreen();                //Create the file explorer screen
+    void CreateSysMenuScreen();                     //Create the system menu screen
     bool ProcessMessage();                          //Process messages sent to the window
     
 private:
