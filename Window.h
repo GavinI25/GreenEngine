@@ -17,7 +17,7 @@ public:
     void CreateSplashScreen();                      //Create a splash screen
     void CreateMainScreen();                        //Create the main application window
     void CreateNetworkScreen();                     //Create the network screen
-    void CreateFileExplorerScreen();                //Create the file explorer screen
+    void CreateFileExplorerScreen(int x = 460, int y = 580, int width = 1700, int height = 820); //Create the file explorer screen
     void CreateSysMenuScreen();                     //Create the system menu screen
     bool ProcessMessage();                          //Process messages sent to the window
     
@@ -25,4 +25,3 @@ private:
     HINSTANCE m_hInstance;                          //Instance handle of the application
     HWND m_hWnd;                                    //Handle to the window
 };
-
