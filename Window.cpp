@@ -204,7 +204,7 @@ void RenderGraphCPU(HWND hWnd, HDC hdc, const std::vector<double>& dataPoints) {
         for (int i = 0; i < numPoints; ++i) {
             // Calculate X position:
             // Points are spaced horizontally, starting from the right
-            int x_local = width - (numPoints - 1 - i)*SPACING;
+            int x_local = width - (numPoints - 1 - i)*SPACING - 1;
 
             // Calculate Y position:
             // Scale the 0-100% value to 0-height pixels. GDI Y-axis increases downwards.
@@ -333,7 +333,7 @@ void RenderGraphRAM(HWND hWnd, HDC hdc, const std::vector<double>& dataPoints) {
         for( int i = 0; i < numPoints; ++i) {
             // Calculate X position:
             // Points are spaced horizontally, starting from the right
-            int x_local = width - (numPoints - 1 - i)*SPACING;
+            int x_local = width - (numPoints - 1 - i)*SPACING - 1;
 
             // Calculate Y position:
             // Scale the 0-100% value to 0-height pixels. GDI Y-axis increases downwards.
