@@ -2570,27 +2570,27 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             DrawShape(hdc, {605, 1320, 1250, 1370}, RGB(255, 156, 0), RGB(255, 156, 0), 0, 0);
 
             //-- Code for the colored columns in the left middle of the window --
-            DrawShape(hdc, {605, 120, 790, 260}, RGB(156, 156, 255), RGB(156, 156, 255), 0, 0); // Light purple
+            DrawShape(hdc, {605, 120, 790, 260}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0); // Light purple
 
             // Vertical columns for Systems
-            DrawShape(hdc, {605, 270, 790, 400}, RGB(102, 120, 255), RGB(102, 120, 255), 0, 0);   // Purple (Button)
-            DrawShape(hdc, {605, 350, 820, 420}, RGB(102, 120, 255), RGB(102, 120, 255), 30, 20); // Purple (Button)
-            DrawShape(hdc, {605, 490, 790, 620}, RGB(163, 13, 36), RGB(163, 13, 36), 0, 0);       // Red (Button)
-            DrawShape(hdc, {605, 430, 820, 500}, RGB(163, 13, 36), RGB(163, 13, 36), 30, 20);     // Red (Button)
-            DrawShape(hdc, {605, 630, 790, 760}, RGB(163, 13, 36), RGB(163, 13, 36), 0, 0);       // Red
-            DrawShape(hdc, {605, 770, 790, 910}, RGB(255, 156, 0), RGB(255, 156, 0), 0, 0);       // Orange
+            DrawShape(hdc, {605, 270, 790, 400}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);   // Purple (Button)
+            DrawShape(hdc, {605, 350, 820, 420}, RGB(198, 150, 204), RGB(198, 150, 204), 30, 20); // Purple (Button)
+            DrawShape(hdc, {605, 490, 790, 620}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);       // Red (Button)
+            DrawShape(hdc, {605, 430, 820, 500}, RGB(200, 89, 80), RGB(200, 89, 80), 30, 20);     // Red (Button)
+            DrawShape(hdc, {605, 630, 790, 760}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);       // Red
+            DrawShape(hdc, {605, 770, 790, 910}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);       // Orange
             DrawShape(hdc, {605, 920, 790, 1050}, RGB(255, 156, 99), RGB(255, 156, 99), 0, 0);    // light Orange
             DrawShape(hdc, {605, 1060, 790, 1290}, RGB(255, 255, 204), RGB(255, 255, 204), 0, 0); // Cream color
 
             // -- Horizontal columns --
-            DrawShape(hdc, {830, 350, 1195, 420}, RGB(102, 120, 255), RGB(102, 120, 255), 0, 0);  // Purple
-            DrawShape(hdc, {830, 430, 1195, 500}, RGB(163, 13, 36), RGB(163, 13, 36), 0, 0);      // Red
+            DrawShape(hdc, {830, 350, 1195, 420}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Purple
+            DrawShape(hdc, {830, 430, 1195, 500}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
             DrawShape(hdc, {1205, 350, 1295, 420}, RGB(255, 156, 0), RGB(255, 156, 0), 0, 0);     // top orange
             DrawShape(hdc, {1205, 430, 1295, 500}, RGB(255, 156, 0), RGB(255, 156, 0), 0, 0);     // bottom orange
-            DrawShape(hdc, {1305, 350, 2230, 420}, RGB(102, 120, 255), RGB(102, 120, 255), 0, 0); // Purple (Top)
-            DrawShape(hdc, {1305, 430, 2230, 500}, RGB(163, 13, 36), RGB(163, 13, 36), 0, 0);     // Red (Bottom)
-            DrawShape(hdc, {2240, 350, 2550, 420}, RGB(51, 153, 255), RGB(51, 153, 255), 0, 0);   // Light blue (top)
-            DrawShape(hdc, {2240, 430, 2550, 500}, RGB(51, 153, 255), RGB(51, 153, 255), 0, 0);   // Light blue (bottom)
+            DrawShape(hdc, {1305, 350, 2230, 420}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0); // Purple (Top)
+            DrawShape(hdc, {1305, 430, 2230, 500}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);     // Red (Bottom)
+            DrawShape(hdc, {2240, 350, 2550, 420}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);   // Light blue (top)
+            DrawShape(hdc, {2240, 430, 2550, 500}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);   // Light blue (bottom)
 
             // Draw ALL Interactive Buttons
             // Uses a loop for the multiple buttons we have as of now
