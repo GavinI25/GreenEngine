@@ -1007,7 +1007,7 @@ struct Button
             scaledRect.right = static_cast<int>(rect.right * scale.xScale);
             scaledRect.bottom = static_cast<int>(rect.bottom * scale.yScale);
 
-            DrawTextW(hdc, text.c_str(), -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+            DrawTextW(hdc, text.c_str(), -1, &scaledRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
             // Restore the original font
             SelectObject(hdc, hOldFont);
@@ -1583,6 +1583,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
         if (wcscmp(className, L"MainWindowClass") == 0)
         {
+             g_fileUIButtons.clear();
             SetTimer(hWnd, 2, 1000, NULL); // Set timer for clock update every second
             UpdateTimeString();
 
@@ -1753,6 +1754,31 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             backButton.colorPressed = AdjustColor(baseBlue, -50);
             backButton.hFont = g_fonts["Button_30px"];
             g_buttons.push_back(backButton);
+
+            g_fileUIButtons.clear();
+            Button backBtn;
+            backBtn.id = 201;
+            backBtn.rect = {460 + 150, 580 - 65, 460 + 250, 580 - 10}; // design coords
+            backBtn.text = L"BACK";
+            backBtn.colorNormal = RGB(153, 153, 255); // LCARS blue/purple
+            backBtn.colorHover = RGB(204, 153, 255); // Lighter purple
+            backBtn.colorPressed = RGB(102, 102, 204); // Darker purple
+            backBtn.borderColor = RGB(153, 153, 255);
+            backBtn.hFont = g_fonts.count("Button_30px") ? g_fonts["Button_30px"] : NULL;
+            g_fileUIButtons.push_back(backBtn);
+
+            Button refreshBtn;
+            refreshBtn.id = 202;
+            refreshBtn.rect = {460 + 10, 580 - 65, 460 + 140, 580 - 10};
+            refreshBtn.text = L"REFRESH";
+            refreshBtn.colorNormal = RGB(255, 153, 102); // LCARS orange
+            refreshBtn.colorHover = RGB(255, 204, 153); // Lighter orange
+            refreshBtn.colorPressed = RGB(204, 102, 51); // Darker orange
+            refreshBtn.borderColor = RGB(255, 153, 102);
+            refreshBtn.hFont = backBtn.hFont;
+            g_fileUIButtons.push_back(refreshBtn);
+
+            
         }
         else if (wcscmp(className, L"SysMenuWindowClass") == 0)
         {
@@ -2733,6 +2759,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 btn.Draw(memDC);
             }
 
+
             // Draw regular buttons (like main BACK button)
             for (Button &btn : g_buttons)
             {
@@ -3137,29 +3164,8 @@ void Window::CreateFileExplorerScreen(int x, int y, int width, int height) //(Ga
     g_fileExplorer.scrollY = 0;
     g_fileExplorer.initialized = true;
 
-    // Create explorer-specific small buttons (Back / Refresh) - LCARS style
-    g_fileUIButtons.clear();
-    Button backBtn;
-    backBtn.id = 201;
-    backBtn.rect = {x + 150, y - 65, x + 250, y - 10}; // design coords
-    backBtn.text = L"BACK";
-    backBtn.colorNormal = RGB(153, 153, 255); // LCARS blue/purple
-    backBtn.colorHover = RGB(204, 153, 255); // Lighter purple
-    backBtn.colorPressed = RGB(102, 102, 204); // Darker purple
-    backBtn.borderColor = RGB(153, 153, 255);
-    backBtn.hFont = g_fonts.count("Button_30px") ? g_fonts["Button_30px"] : NULL;
-    g_fileUIButtons.push_back(backBtn);
 
-    Button refreshBtn;
-    refreshBtn.id = 202;
-    refreshBtn.rect = {x + 10, y - 65, x + 140, y - 10};
-    refreshBtn.text = L"REFRESH";
-    refreshBtn.colorNormal = RGB(255, 153, 102); // LCARS orange
-    refreshBtn.colorHover = RGB(255, 204, 153); // Lighter orange
-    refreshBtn.colorPressed = RGB(204, 102, 51); // Darker orange
-    refreshBtn.borderColor = RGB(255, 153, 102);
-    refreshBtn.hFont = backBtn.hFont;
-    g_fileUIButtons.push_back(refreshBtn);
+    
 
     // Populate entries
     RefreshFileExplorer();
