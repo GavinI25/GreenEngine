@@ -1849,23 +1849,23 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
 
-            g_fonts["Button_30px"] = (HFONT)CreateFontW(static_cast<int>(30 * scale.yScale), static_cast<int>(30 * 0.4 * scale.xScale), 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+            g_fonts["Button_30px"] = (HFONT)CreateFontW(static_cast<int>(40 * scale.yScale), static_cast<int>(30 * 0.4 * scale.xScale), 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
 
-            g_fonts["SystemButton_55px"] = (HFONT)CreateFontW(static_cast<int>(55 * scale.yScale), static_cast<int>(55 * 0.4 * scale.xScale), 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+            g_fonts["SystemButton_55px"] = (HFONT)CreateFontW(static_cast<int>(70 * scale.yScale), static_cast<int>(55 * 0.4 * scale.xScale), 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
 
-            g_fonts["Options_60px"] = (HFONT)CreateFontW(static_cast<int>(60 * scale.yScale), static_cast<int>(55 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
+            g_fonts["Options_60px"] = (HFONT)CreateFontW(static_cast<int>(65 * scale.yScale), static_cast<int>(50 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");    // Used for the system menu option labels
             
-            g_fonts["SysInfo_55px"] = (HFONT)CreateFontW(static_cast<int>(55 * scale.yScale), static_cast<int>(50 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
+            g_fonts["SysInfo_55px"] = (HFONT)CreateFontW(static_cast<int>(60 * scale.yScale), static_cast<int>(45 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");    // Used for the system menu option labels
 
-             g_fonts["ranNum_40px"] = (HFONT)CreateFontW(static_cast<int>(55 * scale.yScale), static_cast<int>(40 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
+             g_fonts["ranNum_40px"] = (HFONT)CreateFontW(static_cast<int>(50 * scale.yScale), static_cast<int>(30 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");    // Used for the system menu option labels
             
@@ -1874,7 +1874,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");    // Used for the system menu option labels
 
 
-            g_fonts["MediumLabel_40px"] = (HFONT)CreateFontW(static_cast<int>(45 * scale.yScale), static_cast<int>(40 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
+            g_fonts["MediumLabel_40px"] = (HFONT)CreateFontW(static_cast<int>(45 * scale.yScale), static_cast<int>(35 * 0.4 * scale.xScale), 0, 0, FW_HEAVY, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");    // Used for the system menu option labels
 
@@ -1882,7 +1882,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
         
-            g_fonts["TSubmenu_100px"] = (HFONT)CreateFontW(static_cast<int>(100 * scale.yScale), static_cast<int>(100 * 0.4 * scale.xScale), 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+            g_fonts["TSubmenu_100px"] = (HFONT)CreateFontW(static_cast<int>(105 * scale.yScale), static_cast<int>(80 * 0.4 * scale.xScale), 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
                                                     DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS,
                                                     ANTIALIASED_QUALITY, VARIABLE_PITCH, L"Helvetica Ultra Compressed");
         }
@@ -2985,7 +2985,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             SetBkMode(hdc, TRANSPARENT);
             HFONT hOldFont = (HFONT)SelectObject(hdc, g_fonts["TSubmenu_100px"]);
             SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
-            TextOutW(hdc, static_cast<int>(1600 * scale.xScale), static_cast<int>(50 * scale.yScale), L"NETWORK MENU", 12);
+            TextOutW(hdc, static_cast<int>(1700 * scale.xScale), static_cast<int>(50 * scale.yScale), L"NETWORK MENU", 12);
             SelectObject(hdc, hOldFont);
 
             // vertical columns for Network Screen
@@ -3070,7 +3070,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             SetBkMode(memDC, TRANSPARENT);
             HFONT holdfont = (HFONT)SelectObject(memDC, g_fonts["TSubmenu_100px"]);
             SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
-            TextOutW(memDC, static_cast<int>(1600 * scale.xScale), static_cast<int>(50 * scale.yScale), L"FILE EXPLORER", 13);
+            TextOutW(memDC, static_cast<int>(1900 * scale.xScale), static_cast<int>(50 * scale.yScale), L"FILE EXPLORER", 13);
             SelectObject(memDC, holdfont);
 
             // Draw LCARS design panels
@@ -3130,7 +3130,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             SetBkMode(hdc, TRANSPARENT);
             HFONT holdfont = (HFONT)SelectObject(hdc, g_fonts["TSubmenu_100px"]);
             SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
-            TextOutW(hdc, static_cast<int>(2150*scale.xScale), static_cast<int>(50*scale.yScale), L"SYSTEM", 6);
+            TextOutW(hdc, static_cast<int>(2250*scale.xScale), static_cast<int>(50*scale.yScale), L"SYSTEM", 6);
            
 
             
@@ -3178,11 +3178,11 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             // Draw the random number lines with flickering animation
             holdfont = (HFONT)SelectObject(hdc, g_fonts["ranNum_40px"]);
             std::wstring numLines[5] = {
-                L"9001   3124839     5   23843928    2134    5459    7043    4948    2348    9430    5192    7326",
-                L"    32       49384          43443894    5385    3298    4204    5392    3899    5539      692        12",
-                L"4892   1493840     7   38932098      394    5483    7093    4908    2308    9403    6534      638",
-                L"  682   6463562     3     5492349    1234    3424    1324    6754    2345    5436    1234    6295",
-                L"1762     859394     2   45438949    5395    3297    4214    6392    3879    5549        82          9"
+                L"9001   3124839     5   23843928    2134    5459    7043    4948    2348    9430    5192    7326      512   5439848     981   1001",
+                L"    32       49384          43443894    5385    3298    4204    5392    3899    5539      692        12   1024     329389   2077   4321",
+                L"4892   1493840     7   38932098      394    5483    7093    4908    2308    9403    6534      638    2048            32    4509   5406",
+                L"  682   6463562     3     5492349    1234    3424    1324    6754    2345    5436    1234    6295    4096    5320491   2401   3019",
+                L"1762     859394     2   45438949    5395    3297    4214    6392    3879    5549        82          9    8192   7721032   2154   7686"
             };
 
             int yPositions[5] = {150, 200, 250, 300, 350}; // Y offsets in design resolution
@@ -3197,7 +3197,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 if (!isAnimating)
                 {
                     // Not animating: draw in orange
-                    SetTextColor(hdc, RGB(250, 147, 0)); // Orange
+                    SetTextColor(hdc, RGB(250, 136, 0)); // Orange
                     TextOutW(hdc, static_cast<int>(600*scale.xScale), static_cast<int>(yPositions[i]*scale.yScale),
                              numLines[i].c_str(), numLines[i].length());
                 }
@@ -3206,7 +3206,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     // Animating: flicker between orange and white
                     // Use GetTickCount to create flicker effect (changes every ~150ms)
                     bool showWhite = (GetTickCount() / 150) % 2 == 0; // flicker every 150ms
-                    SetTextColor(hdc, showWhite ? RGB(255, 255, 255) : RGB(250, 147, 0)); // White or Orange
+                    SetTextColor(hdc, showWhite ? RGB(255, 255, 255) : RGB(250, 136, 0)); // White or Orange
                     TextOutW(hdc, static_cast<int>(600*scale.xScale), static_cast<int>(yPositions[i]*scale.yScale),
                              numLines[i].c_str(), numLines[i].length());
                 }
