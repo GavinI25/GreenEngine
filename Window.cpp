@@ -124,7 +124,7 @@ std::wstring getDate()
 
     // Use a wide string stream to format the date
     std::wstringstream date;
-    date << L"DATE:"
+    date << L"DATE: "
          << std::setw(2) << std::setfill(L'0') << st.wMonth << L"-"
          << std::setw(2) << std::setfill(L'0') << st.wDay;
 
@@ -141,10 +141,34 @@ std::wstring getYear()
 
     // Use a wide string stream to format the year
     std::wstringstream year;
-    year << L"YEAR:"
+    year << L"YEAR: "
          << std::setw(2) << std::setfill(L'0') << st.wYear;
 
        return year.str();
+}
+
+/**
+ * @brief Gets the month and year of the next month.
+ */
+std::wstring GetNextMonth() 
+{
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+
+    // Use a wide string stream to format the year
+    std::wstringstream nextMonth;
+    if(st.wMonth + 1 > 12)
+    {
+    nextMonth << L"NEXT: "
+         << std::setw(2) << std::setfill(L'0') << st.wMonth - 10 << L"-"
+         << std::setw(2) << std::setfill(L'0') << st.wYear + 1;
+    }
+    else
+    nextMonth << L"NEXT: "
+         << std::setw(2) << std::setfill(L'0') << st.wMonth + 1 << L"-"
+         << std::setw(2) << std::setfill(L'0') << st.wYear;
+
+       return nextMonth.str();
 }
 
 /**
@@ -3351,11 +3375,11 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
              // Draw the random number lines with flickering animation
             holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_40px"]);
             std::wstring numLines[5] = {
-                L"9001   3124839     5   23843928    2134    5459    7043    4948    2348    9430    5192    7326      512   5439848     981   1001",
-                L"    32       49384          43443894    5385    3298    4204    5392    3899    5539     692        12    1024     329389    2077  4321",
-                L"4892   1493840     7   38932098      394    5483    7093    4908    2308    9403    6534      638    2048            32    4509   5406",
-                L"  682   6463562     3     5492349    1234    3424    1324    6754    2345    5436    1234    6295    4096    5320491   2401   3019",
-                L"1762     859394     2   45438949    5395    3297    4214    6392    3879    5549        82          9    8192   7721032   2154   7686"
+                L"9001   3124839     5   23843928    2134    5459    7043    4948    2348    9430    5192    7326      512   5439848     981",
+                L"    32       49384          43443894    5385    3298    4204    5392    3899    5539     692        12    1024     329389    2077",
+                L"4892   1493840     7   38932098      394    5483    7093    4908    2308    9403    6534      638    2048            32    4509",
+                L"  682   6463562     3     5492349    1234    3424    1324    6754    2345    5436    1234    6295    4096    5320491   2401",
+                L"1762     859394     2   45438949    5395    3297    4214    6392    3879    5549        82          9    8192   7721032   2154"
             };
 
             int yPositions[5] = {150, 200, 250, 300, 350}; // Y offsets in design resolution
@@ -3498,24 +3522,25 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             std::wstring date = getDate();
             holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
             SetTextColor(memDC, RGB(0,0,0)); // Black text
-            TextOutW(memDC, static_cast<int>(2115*scale.xScale), static_cast<int>(210*scale.yScale), date.c_str(), date.length());
+            TextOutW(memDC, static_cast<int>(2095*scale.xScale), static_cast<int>(210*scale.yScale), date.c_str(), date.length());
             SelectObject(memDC, holdfont);
 
             std::wstring year = getYear();
             holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
             SetTextColor(memDC, RGB(0,0,0)); // Black text
-            TextOutW(memDC, static_cast<int>(2390*scale.xScale), static_cast<int>(210*scale.yScale),year.c_str(), year.length());
+            TextOutW(memDC, static_cast<int>(2370*scale.xScale), static_cast<int>(210*scale.yScale),year.c_str(), year.length());
             SelectObject(memDC, holdfont);
 
             std::wstring nameOfDay = getCurrentDayName();
             holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
             SetTextColor(memDC, RGB(0,0,0)); // Black text
-            TextOutW(memDC, static_cast<int>(2115*scale.xScale), static_cast<int>(315*scale.yScale), nameOfDay.c_str(), nameOfDay.length());
+            TextOutW(memDC, static_cast<int>(2095*scale.xScale), static_cast<int>(315*scale.yScale), nameOfDay.c_str(), nameOfDay.length());
             SelectObject(memDC, holdfont);
 
+            std::wstring nextMonth = GetNextMonth();
             holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
             SetTextColor(memDC, RGB(0,0,0)); // Black text
-            TextOutW(memDC, static_cast<int>(2390*scale.xScale), static_cast<int>(315*scale.yScale), L"07-93520", 8);
+            TextOutW(memDC, static_cast<int>(2370*scale.xScale), static_cast<int>(315*scale.yScale), nextMonth.c_str(), nextMonth.length());
             SelectObject(memDC, holdfont);
 
 
