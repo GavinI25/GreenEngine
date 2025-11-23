@@ -426,49 +426,48 @@ void DrawCalendarGrid(HDC hdc, int startX, int startY, int colSpacing, int rowSp
  */
 bool SetSystemVolume(int volumePercent) 
 {
-    // Clamp volume to 0-100
-    volumePercent = (std::max)(0, (std::min)(100, volumePercent));
+    
+    volumePercent = (std::max)(0, (std::min)(100, volumePercent));  //Keep the volume percent between 0 and 100
 
-    // Initialize COM
-    HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-    bool comInitialized = SUCCEEDED(hr);
+    
+    HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);         // Initialize COM (Component Object Model) as hr
+    bool comInitialized = SUCCEEDED(hr);                                    //Boolean variable meant to determine if initialization of the COM has succeeded.
 
-    // Get the device enumerator
-    IMMDeviceEnumerator *pEnumerator = nullptr;
+    
+    IMMDeviceEnumerator *pEnumerator = nullptr; //Get the Enumerator which generatesa list of devices
     hr = CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_INPROC_SERVER,
-                          __uuidof(IMMDeviceEnumerator), (void**)&pEnumerator);
-    if (FAILED(hr)) {
-        if (comInitialized) CoUninitialize();
-        return false;
+                          __uuidof(IMMDeviceEnumerator), (void**)&pEnumerator);             //Generates the list of devices with hr
+    if (FAILED(hr)) {                                                                       //If the process fails proceed to next if statement
+        if (comInitialized) CoUninitialize();                                               //If the coInitialized bool value is false, return false
+        return false;                                                                       //return false
     }
 
-    // Get the default audio endpoint (speakers)
-    IMMDevice *pDevice = nullptr;
-    hr = pEnumerator->GetDefaultAudioEndpoint(eRender, eConsole, &pDevice);
-    pEnumerator->Release();
-    if (FAILED(hr)) {
-        if (comInitialized) CoUninitialize();
-        return false;
+    IMMDevice *pDevice = nullptr;               // Get the default audio endpoint which are audio devices such as speakers, headphones, etc.
+    hr = pEnumerator->GetDefaultAudioEndpoint(eRender, eConsole, &pDevice);                 //Gets the default audio endpoint
+    pEnumerator->Release();                                                                 //Releases the Enumerator since device has been found.
+    if (FAILED(hr)) {                                                                       //If the process fails proceed to next if statement
+        if (comInitialized) CoUninitialize();                                               //If the coInitialized bool value is false, return false
+        return false;                                                                       //return false
     }
 
-    // Get the volume control interface
-    IAudioEndpointVolume *pVolume = nullptr;
-    hr = pDevice->Activate(__uuidof(IAudioEndpointVolume), CLSCTX_INPROC_SERVER,
-                           nullptr, (void**)&pVolume);
-    pDevice->Release();
-    if (FAILED(hr)) {
-        if (comInitialized) CoUninitialize();
-        return false;
+
+    IAudioEndpointVolume *pVolume = nullptr;                                                //Get the volume control interface
+    hr = pDevice->Activate(__uuidof(IAudioEndpointVolume), CLSCTX_INPROC_SERVER,            //Activates the device to enable the volume control process.
+                           nullptr, (void**)&pVolume);                                      //Also it gets the current volume level the device is set at.
+    pDevice->Release();                                                                     //Releases the Device request after activation
+    if (FAILED(hr)) {                                                                       //If the process fails proceed to next if statement
+        if (comInitialized) CoUninitialize();                                               //If the coInitialized bool value is false, return false
+        return false;                                                                       //Return false
     }
 
-    // Convert 0-100 to 0.0-1.0 range and set volume
-    float fVolume = volumePercent / 100.0f;
-    hr = pVolume->SetMasterVolumeLevelScalar(fVolume, nullptr);
-    pVolume->Release();
+   
+    float fVolume = volumePercent / 100.0f;                                                 //Converts the volumePercent value from a percentage to a standard decimal value
+    hr = pVolume->SetMasterVolumeLevelScalar(fVolume, nullptr);                             //Sets the volume level using a scalar.
+    pVolume->Release();                                                                     //Release the pVolume after the process has been completed
 
-    if (comInitialized) CoUninitialize();
+    if (comInitialized) CoUninitialize();                                                   //Checks if bool value is true
 
-    return SUCCEEDED(hr);
+    return SUCCEEDED(hr);                                                                   //Return the bool value that hr has succeeded.
 }
 
 /**
