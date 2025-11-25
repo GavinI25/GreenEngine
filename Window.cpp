@@ -3314,6 +3314,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             DrawShape(hdc, {475, 520, 1385, 1350}, RGB(32, 98, 238), RGB(32, 98, 238), 80, 80); // Blue box behind text
             DrawShape(hdc, {485, 530, 1375, 1340}, RGB(0, 0, 0), RGB(0, 0, 0), 80, 80);         // Black box covering blue box
 
+            
             if (g_fonts.count("Info_24px"))
             {
                 // Define the *unscaled* text box rectangle, adding some padding
@@ -3370,7 +3371,7 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             SetBkMode(memDC, TRANSPARENT);
             HFONT holdfont = (HFONT)SelectObject(memDC, g_fonts["TSubmenu_100px"]);
             SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
-            TextOutW(memDC, static_cast<int>(1900 * scale.xScale), static_cast<int>(50 * scale.yScale), L"FILE EXPLORER", 13);
+            TextOutW(memDC, static_cast<int>(2000 * scale.xScale), static_cast<int>(50 * scale.yScale), L"FILE EXPLORER", 13);
             SelectObject(memDC, holdfont);
 
             // Draw LCARS design panels
@@ -3394,6 +3395,12 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             DrawShape(memDC, {1710, 460, 2500, 505}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0); // Light purple
             DrawShape(memDC, {2510, 405, 2550, 450}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);     // Red
             DrawShape(memDC, {2510, 460, 2550, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);     // Red
+
+            //--A set of 4 roundrect for the System Menu Screen--
+            DrawShape(memDC, {1980, 150, 2245, 250}, RGB(148, 150, 254), RGB(148, 150, 254), 100, 100);   // Blue
+            DrawShape(memDC, {2255, 150, 2520, 250}, RGB(250, 147, 0), RGB(250, 147, 0), 100, 100);  // Orange
+            DrawShape(memDC, {1980, 260, 2245, 360}, RGB(198, 150, 204), RGB(198, 150, 204), 100, 100); // light purple
+            DrawShape(memDC, {2255, 260, 2520, 360 }, RGB(200, 89, 80), RGB(200, 89, 80), 100, 100);// Red
 
             // Draw the file explorer itself (the scrollable file/folder list)
             if (g_fileExplorer.initialized)
@@ -3423,6 +3430,61 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 L"  682   6463562     3     5492349    1234    3424    1324    6754    2345    5436    1234    6295    4096    5320491   2401",
                 L"1762     859394     2   45438949    5395    3297    4214    6392    3879    5549        82          9    8192   7721032   2154"
             };
+
+             // Draw random numbers on buttons and columns
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(320*scale.xScale), static_cast<int>(155*scale.yScale), L"LCARS 23499", 11);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(205*scale.yScale), L"01-23489", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(545*scale.yScale), L"02-15932", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(865*scale.yScale), L"03-75316", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(935*scale.yScale), L"04-65235", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(975*scale.yScale), L"05-23489", 8);
+            SelectObject(memDC, holdfont);
+            
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2095*scale.xScale), static_cast<int>(210*scale.yScale), L"06-41298", 8);
+            SelectObject(memDC, holdfont);
+
+            
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2370*scale.xScale), static_cast<int>(210*scale.yScale),L"07-29138", 8);
+            SelectObject(memDC, holdfont);
+
+            
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2095*scale.xScale), static_cast<int>(315*scale.yScale), L"08-20329", 8);
+            SelectObject(memDC, holdfont);
+
+            
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2370*scale.xScale), static_cast<int>(315*scale.yScale), L"09-64225", 8);
+            SelectObject(memDC, holdfont);
 
             int yPositions[5] = {150, 200, 250, 300, 350}; // Y offsets in design resolution
 
