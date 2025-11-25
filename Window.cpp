@@ -2719,31 +2719,54 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     {
                         PlaySoundW(L"beep.wav", NULL, SND_FILENAME | SND_ASYNC);
                         
+                        // Checks if there is a valid Wi-Fi adapter name to operate on
                         if (!g_wifiInterfaceName.empty())
                         {
-                            // 1. Build the command
-                            std::string command = "netsh interface set interface \"" + g_wifiInterfaceName + "\" ";
-                            command += g_isWifiEnabled ? "admin=disable" : "admin=enable";
+                            // Using PowerShell to toggle Wi-Fi state
+                            std::string params;
+                            if(g_isWifiEnabled)
+                            {
+                                //Constructs the command to disable Wi-Fi:
+                                params = "powershell -Command \"Disable-NetAdapter -Name '" + g_wifiInterfaceName + "' -Confirm:$false\"";
+                            }
+                            else
+                            {
+                                // Constructs the command to TURN ON Wi-Fi:
+                                params = "powershell -Command \"Enable-NetAdapter -Name '" + g_wifiInterfaceName + "' -Confirm:$false\"";
+                            }
 
-                            // 2. Run the command
-                            RunCommand(command.c_str());
+                            // Execute the Admin Privilege command to toggle Wi-Fi
+                            // Using "runas" to request elevated permissions
+                            // Note: This will allow the UAC prompt to appear for the specific command
+                            std::string cmdArgs = "/C " + params;
+                            HINSTANCE result = ShellExecuteA(NULL, "runas", "cmd.exe", cmdArgs.c_str(), NULL, SW_HIDE);
 
-                            // 3. Update button text to "Changing..."
-                            btn.text = L"CHANGING...";
-                            btn.colorNormal = RGB(128, 128, 128); // Gray
-                            btn.colorHover = RGB(140, 140, 140);
-                            btn.colorPressed = RGB(100, 100, 100);
-                            btn.borderColor = RGB(80, 80, 80);
+                            // If statement to check if command was successfully executed
+                            if ((intptr_t)result > 32)
+                            {
+                                // 2. Update the UI to pending state
+                                btn.text = L"CHANGING...";
+                                btn.colorNormal = RGB(128, 128, 128); // Gray indicates 'busy' or 'disabled'
+                                btn.colorHover = RGB(140, 140, 140);
+                                btn.colorPressed = RGB(100, 100, 100);
+                                btn.borderColor = RGB(80, 80, 80);
 
-                            // 4. Set a timer to re-check the state
-                            SetTimer(hWnd, 4, 3000, NULL); // Timer ID 4, 3 seconds
+                                // 3. Set a Timer for checking the adapter state after a delay
+                                SetTimer(hWnd, 4, 5000, NULL);
+                            }
+                            else 
+                            {
+                                // ShellExecute failed
+                                MessageBoxW(hWnd, L"Failed to launch PowerShell. Admin rights required.", L"Error", MB_OK);
+                            }
                         }
                         else
                         {
-                            MessageBoxW(hWnd, L"Could not find Wi-Fi adapter name.", L"Error", MB_OK);
+                            // Error handling if we never find a Wi-Fi adapter to begin with
+                            MessageBoxW(hWnd, L"Could NOT find Wi-Fi adapter name.", L"Error", MB_OK);
                         }
-
                         break;
+                        
                     }
                     case 8: // ID 8 is "BEEP"
                     {
