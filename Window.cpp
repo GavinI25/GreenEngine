@@ -1100,33 +1100,52 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     case 7: // ID 7 is "WI-FI SETTINGS"
                     {
                         PlaySoundW(L"beep.wav", NULL, SND_FILENAME | SND_ASYNC);
-                        
                         if (!g_wifiInterfaceName.empty())
-                        {
-                            // 1. Build the command
-                            std::string command = "netsh interface set interface \"" + g_wifiInterfaceName + "\" ";
-                            command += g_isWifiEnabled ? "admin=disable" : "admin=enable";
+    {
+        // --- NEW APPROACH: Use PowerShell instead of Netsh ---
+        std::string params;
+        if (g_isWifiEnabled)
+        {
+            // Turn OFF: Disable-NetAdapter -Name "Wi-Fi" -Confirm:$false
+            params = "powershell -Command \"Disable-NetAdapter -Name '" + g_wifiInterfaceName + "' -Confirm:$false\"";
+        }
+        else
+        {
+            // Turn ON: Enable-NetAdapter -Name "Wi-Fi" -Confirm:$false
+            params = "powershell -Command \"Enable-NetAdapter -Name '" + g_wifiInterfaceName + "' -Confirm:$false\"";
+        }
 
-                            // 2. Run the command
-                            RunCommand(command.c_str());
+        // Execute PowerShell with "runas" to trigger Admin Elevation (Required for disabling hardware)
+        // We pass "cmd" as the application and /C to run the command string
+        std::string cmdArgs = "/C " + params;
+        HINSTANCE result = ShellExecuteA(NULL, "runas", "cmd.exe", cmdArgs.c_str(), NULL, SW_HIDE);
 
-                            // 3. Update button text to "Changing..."
-                            btn.text = L"CHANGING...";
-                            btn.colorNormal = RGB(128, 128, 128); // Gray
-                            btn.colorHover = RGB(140, 140, 140);
-                            btn.colorPressed = RGB(100, 100, 100);
-                            btn.borderColor = RGB(80, 80, 80);
+        // Check if the command started successfully
+        if ((intptr_t)result > 32)
+        {
+            btn.text = L"CHANGING...";
+            btn.colorNormal = RGB(128, 128, 128); // Gray
+            btn.colorHover = RGB(140, 140, 140);
+            btn.colorPressed = RGB(100, 100, 100);
+            btn.borderColor = RGB(80, 80, 80);
 
-                            // 4. Set a timer to re-check the state
-                            SetTimer(hWnd, 4, 3000, NULL); // Timer ID 4, 3 seconds
-                        }
-                        else
-                        {
-                            MessageBoxW(hWnd, L"Could not find Wi-Fi adapter name.", L"Error", MB_OK);
-                        }
+            // Set a longer timer (5s) because PowerShell takes a moment to spin up
+            SetTimer(hWnd, 4, 5000, NULL);
+        }
+        else
+        {
+            MessageBoxW(hWnd, L"Failed to launch PowerShell. Admin rights required.", L"Error", MB_OK);
+        }
+    }
+    else
+    {
+        MessageBoxW(hWnd, L"Could not find Wi-Fi adapter name.", L"Error", MB_OK);
+    }
 
-                        break;
+    break;
+                        
                     }
+                    
                     case 8: // ID 8 is "BEEP"
                     {
                         // Play a sound from a file
