@@ -1,1 +1,1 @@
-g++ Program.cpp Window.cpp -o Program -lgdi32 -luser32 -lws2_32 -lwininet -lole32 -lwinmm
+g++ Program.cpp Window.cpp -o Program -lgdi32 -luser32 -lws2_32 -lwininet -lole32 -lwinmm -lPowrProf

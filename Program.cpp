@@ -2,8 +2,8 @@
 10/1/2025
 Purpose: The purpose is to create a window object to create a window.exe file*/
 #include <iostream>
-#include "Window.h"
 #include <Winsock2.h>
+#include "Window.h"
 
 #pragma comment(lib, "Ws2_32.lib")
 
