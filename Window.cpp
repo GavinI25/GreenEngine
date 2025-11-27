@@ -3681,6 +3681,458 @@ LRESULT WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             DeleteObject(memBitmap);
             DeleteDC(memDC);
         }
+         if (wcscmp(className, L"NetworkWindowClass") == 0)
+        {
+            // === Background & Flashing Red ===
+            HBRUSH hBrush;
+            if (!g_isNetworkConnected && g_alertState)
+            {
+                hBrush = CreateSolidBrush(RGB(200, 0, 0)); // Dark Red
+            }
+            else
+            {
+                hBrush = (HBRUSH)GetStockObject(BLACK_BRUSH);
+            }
+            FillRect(hdc, &ps.rcPaint, hBrush);
+            if (hBrush != GetStockObject(BLACK_BRUSH))
+            {
+                DeleteObject(hBrush);
+            }
+            SetBkMode(hdc, TRANSPARENT);
+            HFONT hOldFont = (HFONT)SelectObject(hdc, g_fonts["TSubmenu_100px"]);
+            SetTextColor(hdc, RGB(250, 147, 0)); // Orange text
+            TextOutW(hdc, static_cast<int>(1700 * scale.xScale), static_cast<int>(50 * scale.yScale), L"NETWORK MENU", 12);
+            SelectObject(hdc, hOldFont);
+
+            // vertical columns for Network Screen
+            DrawShape(hdc, {250, 50, 450, 200}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);      // Light purple
+            DrawShape(hdc, {250, 210, 450, 300}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);     // Blue
+            DrawShape(hdc, {250, 210, 450, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 200, 100); // Blue
+            DrawShape(hdc, {250, 460, 450, 570}, RGB(200, 89, 80), RGB(200, 89, 80), 200, 150);     // Red
+            DrawShape(hdc, {250, 510, 450, 580}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);         // Red
+            DrawShape(hdc, {250, 590, 450, 900}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);         // Red
+            DrawShape(hdc, {250, 910, 450, 970}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);         // Orange
+            DrawShape(hdc, {250, 980, 450, 1400}, RGB(250, 149, 89), RGB(250, 149, 89), 0, 0);      // light Orange
+
+            //-- Horizontal columns for Network Screen
+            DrawShape(hdc, {345, 405, 1350, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);  // Blue
+            DrawShape(hdc, {345, 460, 1350, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+            DrawShape(hdc, {1360, 405, 1400, 450}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);     // Orange
+            DrawShape(hdc, {1360, 460, 1400, 505}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);     // Orange
+            DrawShape(hdc, {1410, 405, 1700, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0); // Light purple
+            DrawShape(hdc, {1410, 460, 1700, 480}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);     // Orange
+            DrawShape(hdc, {1710, 405, 2500, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0); // Light purple
+            DrawShape(hdc, {1710, 460, 2500, 505}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0); // Light purple
+            DrawShape(hdc, {2510, 405, 2550, 450}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);     // Red
+            DrawShape(hdc, {2510, 460, 2550, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);     // Red
+
+            // -- Text Box for Network Information --
+            DrawShape(hdc, {475, 520, 1385, 1350}, RGB(32, 98, 238), RGB(32, 98, 238), 80, 80); // Blue box behind text
+            DrawShape(hdc, {485, 530, 1375, 1340}, RGB(0, 0, 0), RGB(0, 0, 0), 80, 80);         // Black box covering blue box
+
+            
+            if (g_fonts.count("Info_24px"))
+            {
+                // Define the *unscaled* text box rectangle, adding some padding
+                // Your black box is {485, 530, 1375, 1340}
+                RECT textRect = {485 + 20, 530 + 20, 1375 - 20, 1340 - 20}; // Added 20px padding
+                
+                // Scale the rectangle for drawing
+                RECT scaledTextRect;
+                scaledTextRect.left = static_cast<int>(textRect.left * scale.xScale);
+                scaledTextRect.top = static_cast<int>(textRect.top * scale.yScale);
+                scaledTextRect.right = static_cast<int>(textRect.right * scale.xScale);
+                scaledTextRect.bottom = static_cast<int>(textRect.bottom * scale.yScale);
+        
+                // Select the new font and set text color
+                hOldFont = (HFONT)SelectObject(hdc, g_fonts["Info_24px"]);
+                SetTextColor(hdc, RGB(255, 156, 0)); // Orange text
+                SetBkMode(hdc, TRANSPARENT);
+        
+                // Draw the text! This handles word wrap and multiple lines.
+                DrawTextW(hdc, 
+                          g_networkInfo.c_str(), 
+                          -1, // Automatically calculate length
+                          &scaledTextRect, 
+                          DT_LEFT | DT_TOP | DT_WORDBREAK); 
+        
+                // Clean up
+                SelectObject(hdc, hOldFont);
+            }
+
+            // Draws ALL buttons for this Network screen
+            for (Button &btn : g_buttons)
+            {
+                btn.Draw(hdc);
+            }
+        }
+
+        if (wcscmp(className, L"FileExplorerWindowClass") == 0)
+        {
+            // Get client rect for double buffering
+            RECT clientRect;
+            GetClientRect(hWnd, &clientRect);
+
+            // Create memory DC for double buffering (prevents flicker)
+            HDC memDC = CreateCompatibleDC(hdc);
+            HBITMAP memBitmap = CreateCompatibleBitmap(hdc, clientRect.right, clientRect.bottom);
+            HBITMAP oldBitmap = (HBITMAP)SelectObject(memDC, memBitmap);
+
+            // Draw black background
+            HBRUSH blackBrush = CreateSolidBrush(RGB(0, 0, 0));
+            FillRect(memDC, &clientRect, blackBrush);
+            DeleteObject(blackBrush);
+
+            // Draw title at top
+            SetBkMode(memDC, TRANSPARENT);
+            HFONT holdfont = (HFONT)SelectObject(memDC, g_fonts["TSubmenu_100px"]);
+            SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
+            TextOutW(memDC, static_cast<int>(2000 * scale.xScale), static_cast<int>(50 * scale.yScale), L"FILE EXPLORER", 13);
+            SelectObject(memDC, holdfont);
+
+            // Draw LCARS design panels
+            DrawShape(memDC, {250, 50, 450, 200}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);      // Light purple
+            DrawShape(memDC, {250, 210, 450, 300}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);     // Blue
+            DrawShape(memDC, {250, 210, 450, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 200, 100); // Blue
+            DrawShape(memDC, {250, 460, 450, 570}, RGB(200, 89, 80), RGB(200, 89, 80), 200, 150);     // Red
+            DrawShape(memDC, {250, 510, 450, 580}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);         // Red
+            DrawShape(memDC, {250, 590, 450, 900}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);         // Red
+            DrawShape(memDC, {250, 910, 450, 970}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);         // Orange
+            DrawShape(memDC, {250, 980, 450, 1400}, RGB(250, 149, 89), RGB(250, 149, 89), 0, 0);      // light Orange
+
+            // Horizontal columns
+            DrawShape(memDC, {345, 405, 1350, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);  // Blue
+            DrawShape(memDC, {345, 460, 1350, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+            DrawShape(memDC, {1360, 405, 1400, 450}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);     // Orange
+            DrawShape(memDC, {1360, 460, 1400, 505}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);     // Orange
+            DrawShape(memDC, {1410, 405, 1700, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0); // Light purple
+            DrawShape(memDC, {1410, 460, 1700, 480}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);     // Orange
+            DrawShape(memDC, {1710, 405, 2500, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0); // Light purple
+            DrawShape(memDC, {1710, 460, 2500, 505}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0); // Light purple
+            DrawShape(memDC, {2510, 405, 2550, 450}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);     // Red
+            DrawShape(memDC, {2510, 460, 2550, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);     // Red
+
+            //--A set of 4 roundrect for the System Menu Screen--
+            DrawShape(memDC, {1980, 150, 2245, 250}, RGB(148, 150, 254), RGB(148, 150, 254), 100, 100);   // Blue
+            DrawShape(memDC, {2255, 150, 2520, 250}, RGB(250, 147, 0), RGB(250, 147, 0), 100, 100);  // Orange
+            DrawShape(memDC, {1980, 260, 2245, 360}, RGB(198, 150, 204), RGB(198, 150, 204), 100, 100); // light purple
+            DrawShape(memDC, {2255, 260, 2520, 360 }, RGB(200, 89, 80), RGB(200, 89, 80), 100, 100);// Red
+
+            // Draw the file explorer itself (the scrollable file/folder list)
+            if (g_fileExplorer.initialized)
+            {
+                DrawFileExplorer(memDC, ps.rcPaint);
+            }
+
+            // Draw file explorer UI buttons (BACK and REFRESH)
+            for (Button &btn : g_fileUIButtons)
+            {
+                btn.Draw(memDC);
+            }
+
+
+            // Draw regular buttons (like main BACK button)
+            for (Button &btn : g_buttons)
+            {
+                btn.Draw(memDC);
+            }
+
+             // Draw the random number lines with flickering animation
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_40px"]);
+            std::wstring numLines[5] = {
+                L"9001   3124839     5   23843928    2134    5459    7043    4948    2348    9430    5192    7326      512   5439848     981",
+                L"    32       49384          43443894    5385    3298    4204    5392    3899    5539     692        12    1024     329389    2077",
+                L"4892   1493840     7   38932098      394    5483    7093    4908    2308    9403    6534      638    2048            32    4509",
+                L"  682   6463562     3     5492349    1234    3424    1324    6754    2345    5436    1234    6295    4096    5320491   2401",
+                L"1762     859394     2   45438949    5395    3297    4214    6392    3879    5549        82          9    8192   7721032   2154"
+            };
+
+             // Draw random numbers on buttons and columns
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(320*scale.xScale), static_cast<int>(155*scale.yScale), L"LCARS 23499", 11);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(205*scale.yScale), L"01-23489", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(545*scale.yScale), L"02-15932", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(865*scale.yScale), L"03-75316", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(935*scale.yScale), L"04-65235", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(975*scale.yScale), L"05-23489", 8);
+            SelectObject(memDC, holdfont);
+            
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2095*scale.xScale), static_cast<int>(210*scale.yScale), L"06-41298", 8);
+            SelectObject(memDC, holdfont);
+
+            
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2370*scale.xScale), static_cast<int>(210*scale.yScale),L"07-29138", 8);
+            SelectObject(memDC, holdfont);
+
+            
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2095*scale.xScale), static_cast<int>(315*scale.yScale), L"08-20329", 8);
+            SelectObject(memDC, holdfont);
+
+            
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2370*scale.xScale), static_cast<int>(315*scale.yScale), L"09-64225", 8);
+            SelectObject(memDC, holdfont);
+
+            int yPositions[5] = {150, 200, 250, 300, 350}; // Y offsets in design resolution
+
+            for (int i = 0; i < 5; ++i)
+            {
+                // Determine if this line is currently animating (orange->white cycle)
+                // Lines animate sequentially: line 0 on cycle 0, line 1 on cycle 1, etc.
+                bool isAnimating = (g_animationCycle == i);
+                
+
+                if (!isAnimating)
+                {
+                    // Not animating: draw in orange
+                    SetTextColor(memDC, RGB(250, 136, 0)); // Orange
+                    TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(yPositions[i]*scale.yScale),
+                             numLines[i].c_str(), numLines[i].length());
+                }
+                else
+                {
+                    // Animating: flicker between orange and white
+                    // Use GetTickCount to create flicker effect (changes every ~150ms)
+                    bool showWhite = (GetTickCount() / 150) % 2 == 0; // flicker every 150ms
+                    SetTextColor(memDC, showWhite ? RGB(255, 255, 255) : RGB(250, 136, 0)); // White or Orange
+                    TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(yPositions[i]*scale.yScale),
+                             numLines[i].c_str(), numLines[i].length());
+                }
+            }
+
+
+            // Copy from memory DC to screen DC (one single operation - no flicker!)
+            BitBlt(hdc, 0, 0, clientRect.right, clientRect.bottom, memDC, 0, 0, SRCCOPY);
+
+           
+            // Clean up
+            SelectObject(memDC, oldBitmap);
+            DeleteObject(memBitmap);
+            DeleteDC(memDC);
+        }
+
+        if(wcscmp(className, L"SysMenuWindowClass") == 0)       // New System Menu Screen (Gavin)
+        {
+            // Get client rect for double buffering
+            RECT clientRect;
+            GetClientRect(hWnd, &clientRect);
+
+            // Create memory DC for double buffering (prevents flicker)
+            HDC memDC = CreateCompatibleDC(hdc);
+            HBITMAP memBitmap = CreateCompatibleBitmap(hdc, clientRect.right, clientRect.bottom);
+            HBITMAP oldBitmap = (HBITMAP)SelectObject(memDC, memBitmap);
+
+            // --- Draw System Screen ---
+            SetBkMode(memDC, TRANSPARENT);
+            HFONT holdfont = (HFONT)SelectObject(memDC, g_fonts["TSubmenu_100px"]);
+            SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
+            TextOutW(memDC, static_cast<int>(2250*scale.xScale), static_cast<int>(50*scale.yScale), L"SYSTEM", 6);
+           
+
+            
+
+            //-- vertical columns for System Screen --
+            DrawShape(memDC, {250, 50, 450, 200}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);     // Light purple
+            DrawShape(memDC, {250, 210, 450, 300}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);    // Blue
+            DrawShape(memDC, {250, 210, 450, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 200,100);  // Blue   
+            DrawShape(memDC, {250, 460, 450, 570}, RGB(200, 89, 80), RGB(200, 89, 80), 200,150);      // Red  
+            DrawShape(memDC, {250, 510, 450, 580}, RGB(200, 89, 80), RGB(200, 89, 80), 0,0);          // Red
+            DrawShape(memDC, {250, 590, 450, 900}, RGB(200, 89, 80), RGB(200, 89, 80), 0,0);          // Red
+            DrawShape(memDC, {250, 910, 450, 970}, RGB(250, 147, 0), RGB(250, 147, 0), 0,0);          // Orange
+            DrawShape(memDC, {250, 980, 450, 1400}, RGB(250, 149, 89), RGB(250, 149, 89), 0,0);       // light Orange
+            
+            //-- Horizontal columns for System Screen --
+            DrawShape(memDC, {345, 405, 1350, 450}, RGB(148, 150, 254), RGB(148, 150, 254), 0, 0);   // Blue
+            DrawShape(memDC, {345, 460, 1350, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);       // Red
+            DrawShape(memDC, {1360, 405, 1400, 450}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange  
+            DrawShape(memDC, {1360, 460, 1400, 505}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange
+            DrawShape(memDC, {1410, 405, 1700, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple  
+            DrawShape(memDC, {1410, 460, 1700, 480}, RGB(250, 147, 0), RGB(250, 147, 0), 0, 0);      // Orange
+            DrawShape(memDC, {1710, 405, 2500, 450}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple 
+            DrawShape(memDC, {1710, 460, 2500, 505}, RGB(198, 150, 204), RGB(198, 150, 204), 0, 0);  // Light purple 
+            DrawShape(memDC, {2510, 405, 2550, 450}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+            DrawShape(memDC, {2510, 460, 2550, 505}, RGB(200, 89, 80), RGB(200, 89, 80), 0, 0);      // Red
+
+            //-- Boxes for System Screen --
+            DrawShape(memDC, {500, 520, 2500, 910}, RGB(198, 150, 204), RGB(198, 150, 204), 200, 200);    // Light purple
+            DrawShape(memDC, {1820, 520, 2500, 1100}, RGB(198, 150, 204), RGB(198, 150, 204), 200, 200);  // Light purple
+            DrawShape(memDC, {500, 905, 1885, 1400}, RGB(0,0,0), RGB(0,0,0), 200, 200);                   // Black
+            DrawShape(memDC, {1885, 1061, 2496, 1140}, RGB(198, 150, 204), RGB(198, 150, 204), 150, 100); // Light purple
+            DrawShape(memDC, {2400, 973, 2500, 1140}, RGB(198, 150, 204), RGB(198, 150, 204), 150, 100);  // Light purple
+            DrawShape(memDC, {500, 920, 1870, 1400}, RGB(250, 147, 0), RGB(250, 147, 0), 200, 200);       // Orange
+            DrawShape(memDC, {520, 540, 1870, 880}, RGB(0,0,0), RGB(0,0,0), 200, 200);                    // Black
+            DrawShape(memDC, {1900, 540, 2480, 1080}, RGB(0,0,0), RGB(0,0,0), 200, 200);                  // Black
+            DrawShape(memDC, {520, 940, 1850, 1380}, RGB(0,0,0), RGB(0,0,0), 200, 200);                  // Black
+
+            //--A set of 4 roundrect for the System Menu Screen--
+            DrawShape(memDC, {1980, 150, 2245, 250}, RGB(148, 150, 254), RGB(148, 150, 254), 100, 100);   // Blue
+            DrawShape(memDC, {2255, 150, 2520, 250}, RGB(250, 147, 0), RGB(250, 147, 0), 100, 100);  // Orange
+            DrawShape(memDC, {1980, 260, 2245, 360}, RGB(198, 150, 204), RGB(198, 150, 204), 100, 100); // light purple
+            DrawShape(memDC, {2255, 260, 2520, 360 }, RGB(200, 89, 80), RGB(200, 89, 80), 100, 100);// Red
+
+
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_40px"]);
+            DrawCalendarGrid(memDC, 900*scale.xScale, 100*scale.yScale, 150*scale.xScale, 50*scale.yScale);
+
+
+            
+            // Draw random numbers on buttons and columns
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(320*scale.xScale), static_cast<int>(155*scale.yScale), L"LCARS 23499", 11);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(205*scale.yScale), L"01-23489", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(545*scale.yScale), L"02-15932", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(865*scale.yScale), L"03-75316", 8);
+            SelectObject(memDC, holdfont);
+
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(935*scale.yScale), L"04-65235", 8);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(360*scale.xScale), static_cast<int>(975*scale.yScale), L"05-23489", 8);
+            SelectObject(memDC, holdfont);
+
+            std::wstring date = getDate();
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2095*scale.xScale), static_cast<int>(210*scale.yScale), date.c_str(), date.length());
+            SelectObject(memDC, holdfont);
+
+            std::wstring year = getYear();
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2370*scale.xScale), static_cast<int>(210*scale.yScale),year.c_str(), year.length());
+            SelectObject(memDC, holdfont);
+
+            std::wstring nameOfDay = getCurrentDayName();
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2095*scale.xScale), static_cast<int>(315*scale.yScale), nameOfDay.c_str(), nameOfDay.length());
+            SelectObject(memDC, holdfont);
+
+            std::wstring nextMonth = GetNextMonth();
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["ranNum_25px"]);
+            SetTextColor(memDC, RGB(0,0,0)); // Black text
+            TextOutW(memDC, static_cast<int>(2370*scale.xScale), static_cast<int>(315*scale.yScale), nextMonth.c_str(), nextMonth.length());
+            SelectObject(memDC, holdfont);
+
+
+
+
+            // Draw the labels and system info text
+
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["Options_60px"]);
+            SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
+            TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(555*scale.yScale), L"DISPLAY & SOUND", 15);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["Options_60px"]);
+            SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
+            TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(955*scale.yScale), L"SYSTEM INFO", 11);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["MediumLabel_40px"]);
+            SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
+            TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(650*scale.yScale), L"BRIGHTNESS", 10);
+            SelectObject(memDC, holdfont);
+
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["MediumLabel_40px"]);
+            SetTextColor(memDC, RGB(250, 147, 0)); // Orange text
+            TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(750*scale.yScale), L"VOLUME", 6);
+            SelectObject(memDC, holdfont);
+
+            std::wstring ver = GetOSVersion(); // or auto ver = getOSversion();
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["SysInfo_55px"]);
+            SetTextColor(memDC, RGB(255, 255, 255)); // White text
+            TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(1025*scale.yScale), ver.c_str(), ver.length());
+            SelectObject(memDC, holdfont);
+
+            std::wstring cpu = GetCPUModel();
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["SysInfo_55px"]);
+            SetTextColor(memDC, RGB(255, 255, 255)); // White text
+            TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(1100*scale.yScale), cpu.c_str(), cpu.length());
+            SelectObject(memDC, holdfont);
+
+            std::wstring ram = GetRAMInfo();
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["SysInfo_55px"]);
+            SetTextColor(memDC, RGB(255, 255, 255)); // White text
+            TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(1175*scale.yScale), ram.c_str(), ram.length());
+            SelectObject(memDC, holdfont);
+            
+            std::wstring sto = GetTotalStorageCapacity();
+            holdfont = (HFONT)SelectObject(memDC, g_fonts["SysInfo_55px"]);
+            SetTextColor(memDC, RGB(255, 255, 255)); // White text
+            TextOutW(memDC, static_cast<int>(600*scale.xScale), static_cast<int>(1250*scale.yScale), sto.c_str(), sto.length());
+            SelectObject(memDC, holdfont);
+
+
+            // Draws ALL buttons for the System screen
+            for(Button &btn : g_buttons)
+            {
+                btn.Draw(memDC);
+            }
+
+            for(Slider &sld : g_sliders)
+            {
+                sld.Draw(memDC);
+            }
+
+            // Copy finished frame to the window (IMPORTANT!)
+            BitBlt(hdc, 0, 0, clientRect.right, clientRect.bottom, memDC, 0, 0, SRCCOPY);
+
+            // Cleanup
+            SelectObject(memDC, oldBitmap);
+            DeleteObject(memBitmap);
+            DeleteDC(memDC);
+        }
 
         EndPaint(hWnd, &ps);
         return 0;
