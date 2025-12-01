@@ -195,7 +195,7 @@ std::wstring GetNextMonth()
     if(st.wMonth + 1 > 12)
     {
     nextMonth << L"NEXT: "
-         << std::setw(2) << std::setfill(L'0') << st.wMonth - 10 << L"-"
+         << std::setw(2) << std::setfill(L'0') << st.wMonth - 11 << L"-"
          << std::setw(2) << std::setfill(L'0') << st.wYear + 1;
     }
     else
